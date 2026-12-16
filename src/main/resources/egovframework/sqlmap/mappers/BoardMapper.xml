@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.fac.board.service.impl.BoardMapper">
+
+    <sql id="searchWhere">
+         WHERE b.board_type = #{boardType}
+        <if test="searchKeyword != null and searchKeyword != ''">
+            <choose>
+                <when test="searchCondition == 'content'">
+                    AND b.content LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <when test="searchCondition == 'writer'">
+                    AND m.name LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <when test="searchCondition == 'all'">
+                    AND (b.title LIKE CONCAT('%', #{searchKeyword}, '%')
+                         OR b.content LIKE CONCAT('%', #{searchKeyword}, '%'))
+                </when>
+                <otherwise>
+                    AND b.title LIKE CONCAT('%', #{searchKeyword}, '%')
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="selectBoardList" parameterType="BoardSearchVO" resultType="BoardVO">
+        SELECT b.board_id, b.board_type, b.title, b.writer_id, b.view_count,
+               DATE_FORMAT(b.created_at, '%Y-%m-%d') AS created_at,
+               m.name AS writer_name,
+               (SELECT COUNT(*) FROM ATTACH_FILE a WHERE a.board_id = b.board_id) AS file_count
+          FROM BOARD b
+          JOIN MEMBER m ON m.member_id = b.writer_id
+        <include refid="searchWhere"/>
+         ORDER BY b.board_id DESC
+         LIMIT #{firstIndex}, #{recordCountPerPage}
+    </select>
+
+    <select id="selectBoardCount" parameterType="BoardSearchVO" resultType="int">
+        SELECT COUNT(*)
+          FROM BOARD b
+          JOIN MEMBER m ON m.member_id = b.writer_id
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="selectBoard" resultType="BoardVO">
+        SELECT b.board_id, b.board_type, b.title, b.content, b.writer_id, b.view_count,
+               DATE_FORMAT(b.created_at, '%Y-%m-%d %H:%i') AS created_at,
+               m.name AS writer_name
+          FROM BOARD b
+          JOIN MEMBER m ON m.member_id = b.writer_id
+         WHERE b.board_id = #{boardId}
+           AND b.board_type = #{boardType}
+    </select>
+
+    <update id="increaseViewCount" parameterType="long">
+        UPDATE BOARD SET view_count = view_count + 1 WHERE board_id = #{boardId}
+    </update>
+
+    <insert id="insertBoard" parameterType="BoardVO" useGeneratedKeys="true" keyProperty="boardId">
+        INSERT INTO BOARD (board_type, title, content, writer_id, view_count, created_at)
+        VALUES (#{boardType}, #{title}, #{content}, #{writerId}, 0, NOW())
+    </insert>
+
+    <update id="updateBoard" parameterType="BoardVO">
+        UPDATE BOARD
+           SET title   = #{title},
+               content = #{content}
+         WHERE board_id = #{boardId}
+    </update>
+
+    <delete id="deleteBoard" parameterType="long">
+        DELETE FROM BOARD WHERE board_id = #{boardId}
+    </delete>
+
+    <select id="selectRecentList" resultType="BoardVO">
+        SELECT board_id, board_type, title, DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+          FROM BOARD
+         WHERE board_type = #{boardType}
+         ORDER BY board_id DESC
+         LIMIT #{count}
+    </select>
+
+    <!-- ===== 첨부파일 ===== -->
+
+    <select id="selectFileList" parameterType="long" resultType="AttachFileVO">
+        SELECT file_id, board_id, original_name, saved_name, file_size
+          FROM ATTACH_FILE
+         WHERE board_id = #{boardId}
+         ORDER BY file_id
+    </select>
+
+    <select id="selectFile" parameterType="long" resultType="AttachFileVO">
+        SELECT file_id, board_id, original_name, saved_name, file_size
+          FROM ATTACH_FILE
+         WHERE file_id = #{fileId}
+    </select>
+
+    <insert id="insertFile" parameterType="AttachFileVO" useGeneratedKeys="true" keyProperty="fileId">
+        INSERT INTO ATTACH_FILE (board_id, original_name, saved_name, file_size)
+        VALUES (#{boardId}, #{originalName}, #{savedName}, #{fileSize})
+    </insert>
+
+    <!-- board_id 조건을 함께 걸어 다른 글의 파일을 지우지 못하게 함 -->
+    <delete id="deleteFile">
+        DELETE FROM ATTACH_FILE WHERE file_id = #{fileId} AND board_id = #{boardId}
+    </delete>
+</mapper>

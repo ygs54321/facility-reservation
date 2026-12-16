@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.fac.facility.service.impl.FacilityMapper">
+
+    <sql id="columns">
+        facility_id, name, location, capacity, description, image_path, use_yn
+    </sql>
+
+    <select id="selectFacilityList" resultType="FacilityVO">
+        SELECT <include refid="columns"/>
+          FROM FACILITY
+        <if test="activeOnly">
+         WHERE use_yn = 'Y'
+        </if>
+         ORDER BY use_yn DESC, facility_id
+    </select>
+
+    <select id="selectFacility" parameterType="long" resultType="FacilityVO">
+        SELECT <include refid="columns"/> FROM FACILITY WHERE facility_id = #{facilityId}
+    </select>
+
+    <select id="selectFacilityForUpdate" parameterType="long" resultType="FacilityVO">
+        SELECT <include refid="columns"/> FROM FACILITY WHERE facility_id = #{facilityId} FOR UPDATE
+    </select>
+
+    <insert id="insertFacility" parameterType="FacilityVO" useGeneratedKeys="true" keyProperty="facilityId">
+        INSERT INTO FACILITY (name, location, capacity, description, image_path, use_yn)
+        VALUES (#{name}, #{location}, #{capacity}, #{description}, #{imagePath}, #{useYn})
+    </insert>
+
+    <update id="updateFacility" parameterType="FacilityVO">
+        UPDATE FACILITY
+           SET name        = #{name},
+               location    = #{location},
+               capacity    = #{capacity},
+               description = #{description},
+               image_path  = #{imagePath},
+               use_yn      = #{useYn}
+         WHERE facility_id = #{facilityId}
+    </update>
+
+    <delete id="deleteFacility" parameterType="long">
+        DELETE FROM FACILITY WHERE facility_id = #{facilityId}
+    </delete>
+
+    <update id="disableFacility" parameterType="long">
+        UPDATE FACILITY SET use_yn = 'N' WHERE facility_id = #{facilityId}
+    </update>
+
+    <select id="countReservationByFacility" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM RESERVATION WHERE facility_id = #{facilityId}
+    </select>
+</mapper>

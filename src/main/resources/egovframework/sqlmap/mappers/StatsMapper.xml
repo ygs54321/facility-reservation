@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.fac.admin.service.impl.StatsMapper">
+
+    <!--
+        시설별 통계 (JOIN + GROUP BY)
+        - LEFT JOIN : 해당 월 예약이 0건인 시설도 결과에 나오게 함
+        - 기간 조건을 WHERE 가 아닌 ON 절에 둬야 LEFT JOIN 이 INNER JOIN 처럼 바뀌지 않는다
+        - 이용률 분모(운영시간 x 일수)는 Service 에서 계산
+    -->
+    <select id="selectFacilityStats" resultType="FacilityStatVO">
+        SELECT f.facility_id,
+               f.name                                         AS facility_name,
+               f.use_yn,
+               COUNT(r.reservation_id)                        AS total_count,
+               COALESCE(SUM(r.status = 'PENDING'), 0)         AS pending_count,
+               COALESCE(SUM(r.status = 'APPROVED'), 0)        AS approved_count,
+               COALESCE(SUM(r.status = 'REJECTED'), 0)        AS rejected_count,
+               COALESCE(SUM(r.status = 'CANCELED'), 0)        AS canceled_count,
+               COALESCE(SUM(CASE WHEN r.status = 'APPROVED'
+                                 THEN TIME_TO_SEC(TIMEDIFF(r.end_time, r.start_time)) / 3600
+                            END), 0)                          AS approved_hours
+          FROM FACILITY f
+          LEFT JOIN RESERVATION r
+                 ON r.facility_id = f.facility_id
+                AND r.use_date BETWEEN #{fromDate} AND #{toDate}
+         GROUP BY f.facility_id, f.name, f.use_yn
+         ORDER BY f.facility_id
+    </select>
+
+    <select id="selectMonthlyStats" resultType="MonthlyStatVO">
+        SELECT MONTH(use_date)              AS month,
+               COUNT(*)                     AS total_count,
+               SUM(status = 'APPROVED')     AS approved_count
+          FROM RESERVATION
+         WHERE use_date BETWEEN #{fromDate} AND #{toDate}
+         GROUP BY MONTH(use_date)
+         ORDER BY month
+    </select>
+</mapper>

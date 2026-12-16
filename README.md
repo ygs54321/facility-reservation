@@ -1,0 +1,186 @@
+# 공공시설 예약·신청 관리 시스템
+
+주민센터 회의실, 체육관, 강의실 같은 공공시설을 온라인으로 예약하고 관리자가 승인·반려하는 웹 서비스입니다.
+공공 SI 실무 환경에 맞춰 **전자정부 표준프레임워크(Spring MVC) + JSP + MyBatis + MySQL**로 만들었습니다.
+
+## 기술 스택
+
+| 구분 | 내용 |
+|---|---|
+| 프레임워크 | 전자정부 표준프레임워크 4.2 (Spring 5.3 MVC) |
+| 화면 | JSP, JSTL, HTML/CSS, Vanilla JavaScript (fetch API) |
+| 데이터 | MySQL 8, MyBatis 3.5 (`@Mapper` 인터페이스 + XML) |
+| 기타 | BCrypt (spring-security-crypto), Apache POI (SXSSF), Jackson |
+| 구조 | Controller → Service(Impl) → Mapper(DAO) → DB |
+
+## 기능
+
+**사용자**
+1. 회원가입·로그인: 세션 기반, BCrypt 비밀번호 암호화, 아이디 중복 확인(AJAX)
+2. 시설 목록·상세: 시설명, 위치, 수용 인원, 사진
+3. 예약 신청: 날짜·시간대 선택, **중복 예약 차단**
+4. 내 예약: 상태(대기·승인·반려·취소) 확인, 이용 전 취소
+5. 공지사항·문의 게시판: 검색, 페이징, 다중 파일 첨부·다운로드
+
+**관리자**
+
+6. 시설 관리: 등록·수정·삭제 (예약 이력이 있으면 삭제 대신 '사용 안 함' 처리)
+7. 예약 승인·반려: 반려 사유 입력
+8. 통계: 시설별 건수·이용률, 월별 건수 (JOIN, GROUP BY)
+9. 엑셀 다운로드: 검색 조건 그대로 xlsx로 내려받기
+
+**추가**
+
+10. REST API: `GET /api/facilities/{id}/slots?date=yyyy-MM-dd` → JSON, 예약 화면에서 fetch로 호출
+11. SQL 최적화: 예약 10만 건으로 인덱스 생성 전·후 비교 (`db/04_index_test.sql`)
+
+## 실행 방법
+
+### 1. DB 준비 (MySQL 8)
+```bash
+mysql -u root -p < db/01_schema.sql     # 데이터베이스·테이블 생성
+mysql -u root -p < db/02_data.sql       # 앱 접속 계정(facility) + 초기 데이터
+mysql -u root -p < db/03_bulk_100k.sql  # (선택) 성능 테스트용 예약 10만 건
+```
+
+### 2. 설정 확인
+`src/main/resources/egovframework/egovProps/globals.properties`
+- DB 접속 정보 (기본값: `facility` / `facility1234`)
+- `Globals.fileStorePath`: 업로드 파일 저장 폴더 (기본값 `C:/facility-upload`, 없으면 자동 생성)
+
+### 3. 실행
+```bash
+mvn jetty:run
+```
+→ http://localhost:8080 접속
+
+또는 전자정부 표준프레임워크 개발환경(eGovFrame IDE)에서 **Import → Existing Maven Project**로 가져온 다음 Tomcat 9에 올려도 됩니다.
+
+### 테스트 계정
+| 구분 | 아이디 | 비밀번호 |
+|---|---|---|
+| 관리자 | admin | admin1234 |
+| 일반 | user1 ~ user5 | user1234 |
+
+## 프로젝트 구조
+
+```
+src/main/java/egovframework/fac
+├── cmm                     공통 (세션 사용자, 검색·페이징 VO, 파일 저장, 인터셉터, 예외 처리)
+├── main/web                메인 화면
+├── member                  회원가입·로그인
+├── facility                시설 조회 (사용자)
+├── reservation             예약 신청·취소·내 예약, REST API
+├── board                   공지사항·문의 게시판, 첨부파일
+└── admin                   시설 관리, 예약 승인·반려·엑셀, 통계
+    각 모듈: web(Controller) / service(Interface, VO) / service.impl(ServiceImpl, Mapper)
+
+src/main/resources/egovframework
+├── spring/context-*.xml    Root Context (DataSource, MyBatis, Transaction, 공통)
+├── sqlmap/mappers/*.xml    MyBatis SQL
+└── egovProps/globals.properties
+
+src/main/webapp/WEB-INF
+├── config/egovframework/springmvc/dispatcher-servlet.xml   Controller, ViewResolver, 인터셉터
+└── jsp/                    화면
+
+db/   01_schema · 02_data · 03_bulk_100k · 04_index_test
+```
+
+## ERD
+
+```
+MEMBER 1 ──< RESERVATION >── 1 FACILITY
+MEMBER 1 ──< BOARD 1 ──< ATTACH_FILE (ON DELETE CASCADE)
+```
+| 테이블 | 주요 컬럼 |
+|---|---|
+| MEMBER | member_id, login_id(UNIQUE), password(BCrypt), name, phone, role(USER/ADMIN), created_at |
+| FACILITY | facility_id, name, location, capacity, description, image_path, use_yn |
+| RESERVATION | reservation_id, facility_id(FK), member_id(FK), use_date, start_time, end_time, purpose, status, reject_reason, created_at, approved_at |
+| BOARD | board_id, board_type(NOTICE/QNA), title, content, writer_id(FK), view_count, created_at |
+| ATTACH_FILE | file_id, board_id(FK), original_name, saved_name(UUID), file_size |
+
+## 핵심 구현 포인트
+
+### 1. 중복 예약 방지 (동시성까지)
+`ReservationServiceImpl.applyReservation()`
+- 시간 겹침 조건: 두 구간 `[s1, e1)`, `[s2, e2)`가 겹치려면 `s1 < e2 AND e1 > s2`
+  (10:00~12:00 예약이 있어도 12:00~13:00은 신청 가능)
+- **화면 검사만으로는 부족합니다.** 두 사람이 같은 시간을 동시에 신청하면 둘 다 "비어 있음"으로 보일 수 있습니다.
+  그래서 하나의 트랜잭션 안에서
+  1. `SELECT ... FROM FACILITY WHERE facility_id = ? FOR UPDATE`로 시설 행을 잠가 같은 시설에 대한 신청을 한 줄로 세우고
+  2. 겹치는 대기·승인 예약이 있는지 검사한 다음
+  3. 없을 때만 INSERT 합니다.
+- 승인·반려·취소도 예약 행을 `FOR UPDATE`로 잠근 뒤 상태를 확인하므로, 관리자 두 명이 동시에 처리해도 결과가 꼬이지 않습니다.
+
+### 2. 보안
+| 항목 | 처리 |
+|---|---|
+| 비밀번호 | BCrypt 해시 저장, 로그인 실패 메시지에서 아이디 존재 여부를 드러내지 않음 |
+| 세션 | 로그인할 때 세션을 새로 발급(세션 고정 방지), HttpOnly 쿠키 |
+| 권한 | `LoginInterceptor`, `AdminInterceptor` + 서비스 단에서 작성자·소유자 재확인 |
+| 파라미터 조작 | 신청자 `member_id`는 항상 세션 값 사용, 반려·삭제는 서버에서 상태·소유자 검사 |
+| XSS | 출력은 모두 `<c:out>`, 본문 줄바꿈은 CSS `pre-wrap` |
+| SQL Injection | MyBatis `#{}` 바인딩만 사용 (`${}` 미사용) |
+| 파일 업로드 | 웹 루트 밖에 UUID 이름으로 저장, 실행 파일 확장자 차단, 저장 파일명 패턴 검증(경로 조작 방지) |
+| Open Redirect | 로그인 후 이동 주소는 내부 경로(`/`로 시작)만 허용 |
+
+### 3. 대용량 엑셀 다운로드
+- `SXSSFWorkbook(500)`: 메모리에는 500행만 두고 나머지는 임시 파일로 내림
+- MyBatis `ResultHandler` + MySQL 스트리밍(`fetchSize=Integer.MIN_VALUE`): 10만 건을 List로 한꺼번에 올리지 않음
+- 한글 파일명: `Content-Disposition: attachment; filename*=UTF-8''...`
+
+### 4. 통계 SQL
+```sql
+SELECT f.facility_id, f.name,
+       COUNT(r.reservation_id)            AS total_count,
+       SUM(r.status = 'APPROVED')         AS approved_count,
+       SUM(CASE WHEN r.status = 'APPROVED'
+                THEN TIME_TO_SEC(TIMEDIFF(r.end_time, r.start_time)) / 3600 END) AS approved_hours
+  FROM FACILITY f
+  LEFT JOIN RESERVATION r
+         ON r.facility_id = f.facility_id
+        AND r.use_date BETWEEN ? AND ?     -- WHERE가 아니라 ON에 둬야 0건인 시설도 나온다
+ GROUP BY f.facility_id, f.name;
+```
+이용률 = 승인된 이용 시간 ÷ (운영 13시간 × 해당 월 일수)
+
+### 5. 첨부파일과 트랜잭션
+- DB가 롤백되면 방금 저장한 파일을 삭제 (`TransactionSynchronization.afterCompletion`)
+- 게시글·첨부 삭제 시 실제 파일은 **커밋된 뒤에만** 삭제 (`afterCommit`)
+
+## SQL 최적화 (인덱스 전·후 비교)
+
+`db/03_bulk_100k.sql`로 10만 건을 넣고 `db/04_index_test.sql`을 실행해 `EXPLAIN ANALYZE` 결과를 비교합니다.
+
+> InnoDB는 FK 컬럼(facility_id, member_id)에 인덱스를 자동으로 만듭니다.
+> 그래서 "인덱스 전"에도 `facility_id` 단일 인덱스는 있고, 이 비교는 **복합 인덱스가 단일 FK 인덱스보다 얼마나 나은지**를 보는 것입니다.
+
+| 쿼리 | 추가 인덱스 | 전 (type / rows / 시간) | 후 (type / rows / 시간) |
+|---|---|---|---|
+| Q1 예약 가능 시간 조회 | `(facility_id, use_date, status)` | 직접 측정 후 기록 | |
+| Q2 중복 예약 검사 | 〃 | | |
+| Q3 월별 시설 통계 | 〃 | | |
+| Q4 상태별 목록 페이징 | `(status)` | | |
+
+예상 결과: Q1·Q2는 시설 하나의 예약 전체(약 2만 행)를 훑던 것이 그날 예약 몇 행만 읽는 수준으로 줄어듭니다.
+
+## Git 브랜치 전략
+
+```
+main ← develop ← feature/member
+                 feature/facility
+                 feature/reservation
+                 feature/board
+                 feature/admin-stats
+                 feature/excel
+                 feature/rest-api
+```
+기능별 브랜치에서 작업하고 Pull Request로 develop에 병합한 다음, 배포 단위로 main에 병합합니다.
+
+## 더 해볼 것
+- CSRF 토큰 (Spring Security 도입 또는 세션 토큰 인터셉터)
+- 예약 승인·반려 시 문자/메일 알림
+- 정기 예약(매주 같은 시간), 휴관일 관리
+- JUnit + MockMvc 테스트
