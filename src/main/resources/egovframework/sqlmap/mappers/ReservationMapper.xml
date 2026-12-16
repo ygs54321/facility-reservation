@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.fac.reservation.service.impl.ReservationMapper">
+
+    <sql id="columns">
+        r.reservation_id, r.facility_id, r.member_id,
+        DATE_FORMAT(r.use_date, '%Y-%m-%d')        AS use_date,
+        TIME_FORMAT(r.start_time, '%H:%i')         AS start_time,
+        TIME_FORMAT(r.end_time, '%H:%i')           AS end_time,
+        r.purpose, r.status, r.reject_reason,
+        DATE_FORMAT(r.created_at, '%Y-%m-%d %H:%i')  AS created_at,
+        DATE_FORMAT(r.approved_at, '%Y-%m-%d %H:%i') AS approved_at,
+        f.name AS facility_name,
+        m.name AS member_name, m.login_id, m.phone
+    </sql>
+
+    <sql id="fromJoin">
+          FROM RESERVATION r
+          JOIN FACILITY f ON f.facility_id = r.facility_id
+          JOIN MEMBER   m ON m.member_id   = r.member_id
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="memberId != null">
+                AND r.member_id = #{memberId}
+            </if>
+            <if test="facilityId != null">
+                AND r.facility_id = #{facilityId}
+            </if>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+            <if test="fromDate != null and fromDate != ''">
+                AND r.use_date &gt;= #{fromDate}
+            </if>
+            <if test="toDate != null and toDate != ''">
+                AND r.use_date &lt;= #{toDate}
+            </if>
+            <if test="searchKeyword != null and searchKeyword != ''">
+                <choose>
+                    <when test="searchCondition == 'loginId'">
+                        AND m.login_id LIKE CONCAT('%', #{searchKeyword}, '%')
+                    </when>
+                    <when test="searchCondition == 'purpose'">
+                        AND r.purpose LIKE CONCAT('%', #{searchKeyword}, '%')
+                    </when>
+                    <otherwise>
+                        AND m.name LIKE CONCAT('%', #{searchKeyword}, '%')
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </sql>
+
+    <!-- 예약 가능 시간 조회 : idx_resv_facility_date(facility_id, use_date, status) 사용 -->
+    <select id="selectOccupiedTimes" resultType="ReservationVO">
+        SELECT TIME_FORMAT(start_time, '%H:%i') AS start_time,
+               TIME_FORMAT(end_time, '%H:%i')   AS end_time
+          FROM RESERVATION
+         WHERE facility_id = #{facilityId}
+           AND use_date    = #{useDate}
+           AND status IN ('PENDING', 'APPROVED')
+         ORDER BY start_time
+    </select>
+
+    <!--
+        중복 예약 검사 : 두 구간 [s1, e1) 과 [s2, e2) 가 겹치는 조건은  s1 < e2 AND e1 > s2
+        (10:00~12:00 이 있을 때 12:00~13:00 은 겹치지 않음)
+    -->
+    <select id="countOverlap" parameterType="ReservationVO" resultType="int">
+        SELECT COUNT(*)
+          FROM RESERVATION
+         WHERE facility_id = #{facilityId}
+           AND use_date    = #{useDate}
+           AND status IN ('PENDING', 'APPROVED')
+           AND start_time  &lt; #{endTime}
+           AND end_time    &gt; #{startTime}
+    </select>
+
+    <insert id="insertReservation" parameterType="ReservationVO" useGeneratedKeys="true" keyProperty="reservationId">
+        INSERT INTO RESERVATION
+            (facility_id, member_id, use_date, start_time, end_time, purpose, status, created_at)
+        VALUES
+            (#{facilityId}, #{memberId}, #{useDate}, #{startTime}, #{endTime}, #{purpose}, #{status}, NOW())
+    </insert>
+
+    <select id="selectReservation" parameterType="long" resultType="ReservationVO">
+        SELECT <include refid="columns"/>
+        <include refid="fromJoin"/>
+         WHERE r.reservation_id = #{reservationId}
+    </select>
+
+    <select id="selectReservationForUpdate" parameterType="long" resultType="ReservationVO">
+        SELECT reservation_id, facility_id, member_id,
+               DATE_FORMAT(use_date, '%Y-%m-%d') AS use_date,
+               TIME_FORMAT(start_time, '%H:%i')  AS start_time,
+               TIME_FORMAT(end_time, '%H:%i')    AS end_time,
+               status
+          FROM RESERVATION
+         WHERE reservation_id = #{reservationId}
+           FOR UPDATE
+    </select>
+
+    <select id="selectReservationList" parameterType="ReservationSearchVO" resultType="ReservationVO">
+        SELECT <include refid="columns"/>
+        <include refid="fromJoin"/>
+        <include refid="searchWhere"/>
+         ORDER BY r.reservation_id DESC
+         LIMIT #{firstIndex}, #{recordCountPerPage}
+    </select>
+
+    <select id="selectReservationCount" parameterType="ReservationSearchVO" resultType="int">
+        SELECT COUNT(*)
+        <include refid="fromJoin"/>
+        <include refid="searchWhere"/>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE RESERVATION
+           SET status        = #{status},
+               reject_reason = #{rejectReason}
+            <if test="processed">
+             , approved_at   = NOW()
+            </if>
+         WHERE reservation_id = #{reservationId}
+    </update>
+
+    <!--
+        엑셀 다운로드 : MySQL 스트리밍 결과셋 (fetchSize = Integer.MIN_VALUE)
+        10만 건이어도 한 번에 메모리에 올리지 않고 ResultHandler 로 한 행씩 SXSSF 엑셀에 기록한다.
+    -->
+    <select id="selectReservationListForExcel" parameterType="ReservationSearchVO" resultType="ReservationVO"
+            fetchSize="-2147483648" resultSetType="FORWARD_ONLY">
+        SELECT <include refid="columns"/>
+        <include refid="fromJoin"/>
+        <include refid="searchWhere"/>
+         ORDER BY r.reservation_id DESC
+    </select>
+</mapper>
