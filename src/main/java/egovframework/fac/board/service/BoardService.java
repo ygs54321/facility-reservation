@@ -10,6 +10,9 @@ public interface BoardService {
 
     List<BoardVO> selectBoardList(BoardSearchVO search);
 
+    /** 상단 고정 글 (주요 공지) */
+    List<BoardVO> selectPinnedList(BoardType type);
+
     int selectBoardCount(BoardSearchVO search);
 
     /** 상세 (첨부파일 포함). increaseView 가 true 면 조회수 +1 */

@@ -7,7 +7,9 @@
         DATE_FORMAT(r.use_date, '%Y-%m-%d')        AS use_date,
         TIME_FORMAT(r.start_time, '%H:%i')         AS start_time,
         TIME_FORMAT(r.end_time, '%H:%i')           AS end_time,
-        r.purpose, r.status, r.reject_reason,
+        r.purpose, r.head_count, r.group_name, r.contact_phone,
+        DATE_FORMAT(r.agreed_at, '%Y-%m-%d %H:%i')   AS agreed_at,
+        r.status, r.reject_reason,
         DATE_FORMAT(r.created_at, '%Y-%m-%d %H:%i')  AS created_at,
         DATE_FORMAT(r.approved_at, '%Y-%m-%d %H:%i') AS approved_at,
         f.name AS facility_name,
@@ -53,6 +55,27 @@
         </where>
     </sql>
 
+    <!--
+        정렬
+        - upcoming : 오늘 이후 예약을 이용일·시간 빠른 순으로 먼저, 지난 예약은 그 뒤에 최근 날짜부터
+                     (관리자가 곧 처리해야 할 신청을 먼저 보도록)
+        - 그 외    : 최근 신청 순 (예약번호 내림차순)
+    -->
+    <sql id="orderBy">
+        <choose>
+            <when test="sortOrder == 'upcoming'">
+         ORDER BY CASE WHEN r.use_date &gt;= CURDATE() THEN 0 ELSE 1 END,
+                  CASE WHEN r.use_date &gt;= CURDATE() THEN r.use_date END ASC,
+                  CASE WHEN r.use_date &lt;  CURDATE() THEN r.use_date END DESC,
+                  r.start_time ASC,
+                  r.reservation_id DESC
+            </when>
+            <otherwise>
+         ORDER BY r.reservation_id DESC
+            </otherwise>
+        </choose>
+    </sql>
+
     <!-- 예약 가능 시간 조회 : idx_resv_facility_date(facility_id, use_date, status) 사용 -->
     <select id="selectOccupiedTimes" resultType="ReservationVO">
         SELECT TIME_FORMAT(start_time, '%H:%i') AS start_time,
@@ -62,6 +85,18 @@
            AND use_date    = #{useDate}
            AND status IN ('PENDING', 'APPROVED')
          ORDER BY start_time
+    </select>
+
+    <!-- 달력 : 한 달치 대기·승인 예약. idx_resv_facility_date 로 범위 검색 -->
+    <select id="selectOccupiedInRange" resultType="ReservationVO">
+        SELECT DATE_FORMAT(use_date, '%Y-%m-%d') AS use_date,
+               TIME_FORMAT(start_time, '%H:%i')  AS start_time,
+               TIME_FORMAT(end_time, '%H:%i')    AS end_time,
+               status
+          FROM RESERVATION
+         WHERE facility_id = #{facilityId}
+           AND use_date BETWEEN #{fromDate} AND #{toDate}
+           AND status IN ('PENDING', 'APPROVED')
     </select>
 
     <!--
@@ -80,9 +115,11 @@
 
     <insert id="insertReservation" parameterType="ReservationVO" useGeneratedKeys="true" keyProperty="reservationId">
         INSERT INTO RESERVATION
-            (facility_id, member_id, use_date, start_time, end_time, purpose, status, created_at)
+            (facility_id, member_id, use_date, start_time, end_time, purpose,
+             head_count, group_name, contact_phone, agreed_at, status, created_at)
         VALUES
-            (#{facilityId}, #{memberId}, #{useDate}, #{startTime}, #{endTime}, #{purpose}, #{status}, NOW())
+            (#{facilityId}, #{memberId}, #{useDate}, #{startTime}, #{endTime}, #{purpose},
+             #{headCount}, #{groupName}, #{contactPhone}, NOW(), #{status}, NOW())
     </insert>
 
     <select id="selectReservation" parameterType="long" resultType="ReservationVO">
@@ -106,7 +143,7 @@
         SELECT <include refid="columns"/>
         <include refid="fromJoin"/>
         <include refid="searchWhere"/>
-         ORDER BY r.reservation_id DESC
+        <include refid="orderBy"/>
          LIMIT #{firstIndex}, #{recordCountPerPage}
     </select>
 
@@ -135,6 +172,6 @@
         SELECT <include refid="columns"/>
         <include refid="fromJoin"/>
         <include refid="searchWhere"/>
-         ORDER BY r.reservation_id DESC
+        <include refid="orderBy"/>
     </select>
 </mapper>
