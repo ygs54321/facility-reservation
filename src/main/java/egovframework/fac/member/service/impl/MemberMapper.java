@@ -9,6 +9,8 @@ public interface MemberMapper {
 
     MemberVO selectMemberByLoginId(String loginId);
 
+    String selectPhone(Long memberId);
+
     int countByLoginId(String loginId);
 
     int insertMember(MemberVO member);

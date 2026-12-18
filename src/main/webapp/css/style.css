@@ -32,9 +32,12 @@ img { max-width: 100%; }
 .logo { font-size: 20px; color: var(--text); white-space: nowrap; }
 .logo strong { color: var(--primary); }
 .logo:hover { text-decoration: none; }
-.gnb { display: flex; gap: 20px; flex: 1; flex-wrap: wrap; }
-.gnb a { color: var(--text); font-weight: 500; }
-.gnb-admin { display: flex; gap: 16px; padding-left: 16px; border-left: 2px solid var(--line); }
+.gnb { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; }
+.gnb a { color: var(--text); font-weight: 500; padding: 6px 12px; border-radius: 6px; transition: background-color .15s; }
+.gnb a:hover { background: #f0f5fc; text-decoration: none; }
+/* 지금 보고 있는 메뉴 : 연한 파란 배경 */
+.gnb a.active { background: #e3eefb; color: var(--primary); font-weight: 700; }
+.gnb-admin { display: flex; gap: 6px; padding-left: 10px; margin-left: 4px; border-left: 2px solid var(--line); }
 .gnb-admin a { color: var(--primary); }
 .user-menu { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .site-footer { border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 13px; padding: 20px 0; }
@@ -133,7 +136,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31, 95, 174,
 .hero .btn { background: #fff; color: var(--primary); border-color: #fff; }
 .simple-list { list-style: none; margin: 0; padding: 0; }
 .simple-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
-.simple-list li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+/* 제목은 남는 폭만큼 쓰고 넘치면 …, 날짜는 줄어들거나 줄바꿈되지 않게 */
+.simple-list li a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.simple-list li span { flex-shrink: 0; white-space: nowrap; }
 
 /* ===== 시설 ===== */
 .facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
@@ -144,8 +149,52 @@ a.facility-card:hover { text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0,
 .facility-card h3 { font-size: 17px; margin-bottom: 4px; }
 .facility-card h3 a { color: var(--text); }
 .facility-card p { margin: 0; font-size: 14px; }
+/* 시설 목록 카드 : 세로 flex 로 만들어 버튼 줄(card-actions)을 항상 카드 맨 아래에 둔다 */
+.facility-card-col { display: flex; flex-direction: column; }
+.facility-card-col .body { flex: 1; display: flex; flex-direction: column; }
+.card-actions { margin-top: auto; padding-top: 14px; display: flex; gap: 6px; }
 .facility-detail { display: grid; grid-template-columns: 420px 1fr; gap: 28px; }
 .facility-detail img { width: 100%; border-radius: var(--radius); aspect-ratio: 16 / 10; object-fit: cover; }
+.facility-side { min-width: 0; }
+
+/* ===== 시설 예약 현황 달력 ===== */
+.fcal { margin-top: 20px; }
+.fcal-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
+.fcal-title { font-size: 17px; min-width: 110px; text-align: center; }
+.fcal-nav {
+    width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: #f3f5f8;
+    font-size: 18px; line-height: 1; cursor: pointer; color: var(--text);
+}
+.fcal-nav:hover { background: #e6eaf0; }
+.fcal-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fcal-table th { background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 0; }
+.fcal-table td { vertical-align: top; height: 74px; padding: 4px 3px; border-top: 1px solid #edf0f4;
+    border-left: 1px solid #edf0f4; font-size: 12px; overflow: hidden; }
+.fcal-table td:first-child { border-left: none; }
+.fcal-table td.sun { background: #fff5f5; }
+.fcal-table td.sat { background: #f2f7fd; }
+.fcal-table td.empty { background: #fafbfc; }
+.fcal-table td.disabled { color: #b0b7c0; }
+.fcal-table td.today { box-shadow: inset 0 0 0 2px var(--primary); }
+.fcal-day { font-weight: 600; }
+.fcal-table td.sun .fcal-day, .fcal-day.holiday { color: #d33; }
+.fcal-table td.sat .fcal-day { color: #2a62c9; }
+.fcal-table td.disabled .fcal-day { opacity: .5; }
+.fcal-holiday { color: #d33; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcal-info { color: var(--muted); font-size: 10.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcal-chip {
+    display: inline-block; padding: 2px 5px; border-radius: 4px; color: #fff; font-size: 11px;
+    font-weight: 600; white-space: nowrap; margin-top: 3px; text-decoration: none;
+}
+a.fcal-chip:hover { text-decoration: none; filter: brightness(1.1); }
+.st-AVAILABLE { background: #4e8a1e; }
+.st-PENDING { background: #d4790b; }
+.st-FULL { background: #d93636; }
+.fcal-legend { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.fcal-legend .fcal-chip { flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; border-radius: 6px; margin: 0; }
+.fcal-list { background: #24324f; }
+.fcal-help { margin: 8px 0 0; }
 .thumb { width: 72px; height: 46px; object-fit: cover; border-radius: 4px; }
 .thumb-lg { width: 240px; border-radius: 6px; display: block; margin-bottom: 6px; }
 
@@ -196,3 +245,34 @@ a.facility-card:hover { text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0,
     .two-col, .facility-detail, .stat-cards { grid-template-columns: 1fr; }
     .table { display: block; overflow-x: auto; }
 }
+
+/* ---------- 예약 신청서 : 단계 제목 / 신청 정보 / 약관 동의 ---------- */
+.form-step { display: flex; align-items: center; gap: 8px; margin: 28px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.form-step:first-of-type { margin-top: 0; }
+.form-step span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 13px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+.form-grid input { width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+.form label.check { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; cursor: pointer; }
+.form label.check input { width: 17px; height: 17px; margin: 0; }
+.agree-all { margin-top: 14px; padding: 12px 14px; background: #eef4fb; border: 1px solid #cfdff2; border-radius: 6px; }
+.agree-box { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; }
+.agree-box .check + .agree-text { margin-top: 8px; }
+.agree-text { max-height: 130px; overflow-y: auto; margin-bottom: 16px; padding: 10px 14px; background: #fafbfc; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; line-height: 1.7; color: #444; }
+.agree-text:last-child { margin-bottom: 0; }
+.agree-text ol { margin: 0; padding-left: 18px; }
+.agree-text p { margin: 8px 0 0; }
+.agree-table { border-collapse: collapse; width: 100%; }
+.agree-table th, .agree-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; font-size: 13px; }
+.agree-table th { width: 110px; background: #f0f3f7; font-weight: 600; }
+
+/* ---------- 게시판 상단 고정(주요 공지) ---------- */
+.badge-pin { display: inline-block; padding: 1px 7px; border-radius: 4px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.6; vertical-align: 1px; }
+.table .row-pinned td { background: #f2f7fd; }
+.table .row-pinned td a { font-weight: 700; }
+.form label.pin-check { margin-top: 14px; font-weight: 600; color: var(--primary); }
+
+/* ---------- 게시글 본문 속 이미지 ({{img:N}}) ---------- */
+.board-view .content .pre-wrap { line-height: 1.8; }
+.content-img { margin: 14px 0 22px; text-align: center; }
+.content-img img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(20, 40, 80, .08); }

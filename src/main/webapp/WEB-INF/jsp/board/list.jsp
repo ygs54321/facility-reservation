@@ -8,7 +8,7 @@
 
 <form id="searchForm" method="get" action="${base}/list.do" class="search-bar">
     <input type="hidden" name="pageIndex" value="${searchVO.pageIndex}">
-    <span class="muted">총 <strong><fmt:formatNumber value="${paginationInfo.totalRecordCount}"/></strong>건</span>
+    <span class="muted">총 <strong><fmt:formatNumber value="${paginationInfo.totalRecordCount + fn:length(pinnedList)}"/></strong>건</span>
     <div class="spacer"></div>
     <select name="searchCondition">
         <option value="title"   ${searchVO.searchCondition == 'title'   ? 'selected' : ''}>제목</option>
@@ -24,6 +24,19 @@
     <colgroup><col style="width:80px"><col><col style="width:110px"><col style="width:110px"><col style="width:80px"></colgroup>
     <thead><tr><th>번호</th><th>제목</th><th>작성자</th><th>작성일</th><th>조회</th></tr></thead>
     <tbody>
+    <%-- 상단 고정(주요 공지) : 검색하지 않을 때 모든 페이지 맨 위 --%>
+    <c:forEach var="b" items="${pinnedList}">
+        <tr class="row-pinned">
+            <td><span class="badge-pin">주요</span></td>
+            <td class="left">
+                <a href="${base}/view.do?boardId=${b.boardId}"><c:out value="${b.title}"/></a>
+                <c:if test="${b.fileCount > 0}"><span class="clip" title="첨부 ${b.fileCount}개">📎</span></c:if>
+            </td>
+            <td><c:out value="${b.writerName}"/></td>
+            <td>${b.createdAt}</td>
+            <td><fmt:formatNumber value="${b.viewCount}"/></td>
+        </tr>
+    </c:forEach>
     <c:forEach var="b" items="${boardList}" varStatus="st">
         <tr>
             <%-- 화면 번호 : 전체건수 - (페이지-1)*페이지당건수 - 순번 --%>
@@ -44,7 +57,7 @@
             <td><fmt:formatNumber value="${b.viewCount}"/></td>
         </tr>
     </c:forEach>
-    <c:if test="${empty boardList}">
+    <c:if test="${empty boardList and empty pinnedList}">
         <tr><td colspan="5" class="empty">게시글이 없습니다.</td></tr>
     </c:if>
     </tbody>

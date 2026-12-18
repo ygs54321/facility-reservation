@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +18,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -59,6 +61,10 @@ public class BoardController {
     public String list(@ModelAttribute("boardType") BoardType type,
                        @ModelAttribute("searchVO") BoardSearchVO searchVO, Model model) {
         searchVO.setBoardType(type.getCode());
+        // 검색하지 않을 때 : 고정 글은 모든 페이지 맨 위에 따로 보여주고, 일반 목록에서는 뺀다
+        boolean searching = StringUtils.hasText(searchVO.getSearchKeyword());
+        searchVO.setExcludePinned(!searching);
+        model.addAttribute("pinnedList", searching ? Collections.emptyList() : boardService.selectPinnedList(type));
         PaginationInfo paginationInfo = searchVO.buildPagination(boardService.selectBoardCount(searchVO));
         model.addAttribute("boardList", boardService.selectBoardList(searchVO));
         model.addAttribute("paginationInfo", paginationInfo);
@@ -145,6 +151,25 @@ public class BoardController {
         boardService.deleteBoard(type, boardId, user);
         ra.addFlashAttribute("msg", "삭제되었습니다.");
         return "redirect:/board/" + type.getPath() + "/list.do";
+    }
+
+    /** 본문 속 이미지 : 이미지 확장자만, 형식은 확장자로 고정 + nosniff */
+    @GetMapping("/board/file/image.do")
+    public void image(@RequestParam Long fileId, HttpServletResponse response) throws IOException {
+        AttachFileVO af = boardService.selectFile(fileId);
+        File file = af.isImage() ? fileStore.get(FileStore.DIR_BOARD, af.getSavedName()) : null;
+        if (file == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        String name = af.getOriginalName().toLowerCase(java.util.Locale.ROOT);
+        String type = name.endsWith(".png") ? "image/png" : name.endsWith(".gif") ? "image/gif"
+                : name.endsWith(".webp") ? "image/webp" : "image/jpeg";
+        response.setContentType(type);
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Cache-Control", "max-age=3600");
+        response.setContentLengthLong(file.length());
+        Files.copy(file.toPath(), response.getOutputStream());
     }
 
     /** 첨부파일 다운로드 : 한글 파일명은 RFC 5987(filename*=UTF-8'') 로 인코딩 */

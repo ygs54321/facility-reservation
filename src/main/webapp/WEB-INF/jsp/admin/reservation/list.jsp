@@ -28,6 +28,10 @@
         <option value="purpose" ${searchVO.searchCondition == 'purpose' ? 'selected' : ''}>사용 목적</option>
     </select>
     <input type="text" name="searchKeyword" value="<c:out value='${searchVO.searchKeyword}'/>" placeholder="검색어" maxlength="50">
+    <select name="sortOrder" title="정렬" onchange="this.form.pageIndex.value=1;this.form.submit()">
+        <option value="upcoming" ${searchVO.sortOrder != 'recent' ? 'selected' : ''}>이용일 가까운 순</option>
+        <option value="recent"   ${searchVO.sortOrder == 'recent' ? 'selected' : ''}>최근 신청 순</option>
+    </select>
     <button type="submit" class="btn btn-sm" onclick="this.form.pageIndex.value=1">검색</button>
     <button type="button" class="btn btn-sm btn-excel" onclick="downloadExcel()">엑셀 다운로드</button>
 </form>
@@ -43,10 +47,12 @@
         <tr>
             <td>${r.reservationId}</td>
             <td class="left"><c:out value="${r.facilityName}"/></td>
-            <td><c:out value="${r.memberName}"/><div class="muted small"><c:out value="${r.loginId}"/></div></td>
+            <td><c:out value="${r.memberName}"/><div class="muted small"><c:out value="${r.loginId}"/></div>
+                <div class="muted small nowrap"><c:out value="${empty r.contactPhone ? r.phone : r.contactPhone}"/></div></td>
             <td>${r.useDate}</td>
             <td class="nowrap">${r.startTime} ~ ${r.endTime}</td>
             <td class="left"><c:out value="${r.purpose}"/>
+                <c:if test="${not empty r.headCount}"><div class="muted small"><c:out value="${empty r.groupName ? '개인' : r.groupName}"/> · ${r.headCount}명</div></c:if>
                 <c:if test="${not empty r.rejectReason}"><div class="reject-reason">반려 사유 : <c:out value="${r.rejectReason}"/></div></c:if>
             </td>
             <td><span class="badge badge-${r.status}">${r.statusLabel}</span>

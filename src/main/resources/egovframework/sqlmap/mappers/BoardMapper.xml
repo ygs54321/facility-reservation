@@ -4,6 +4,9 @@
 
     <sql id="searchWhere">
          WHERE b.board_type = #{boardType}
+        <if test="excludePinned">
+           AND b.pinned_yn = 'N'
+        </if>
         <if test="searchKeyword != null and searchKeyword != ''">
             <choose>
                 <when test="searchCondition == 'content'">
@@ -24,7 +27,7 @@
     </sql>
 
     <select id="selectBoardList" parameterType="BoardSearchVO" resultType="BoardVO">
-        SELECT b.board_id, b.board_type, b.title, b.writer_id, b.view_count,
+        SELECT b.board_id, b.board_type, b.title, b.writer_id, b.view_count, b.pinned_yn,
                DATE_FORMAT(b.created_at, '%Y-%m-%d') AS created_at,
                m.name AS writer_name,
                (SELECT COUNT(*) FROM ATTACH_FILE a WHERE a.board_id = b.board_id) AS file_count
@@ -35,6 +38,19 @@
          LIMIT #{firstIndex}, #{recordCountPerPage}
     </select>
 
+    <!-- 상단 고정(주요 공지) : 목록 모든 페이지 맨 위에 따로 표시 -->
+    <select id="selectPinnedList" parameterType="string" resultType="BoardVO">
+        SELECT b.board_id, b.board_type, b.title, b.writer_id, b.view_count, b.pinned_yn,
+               DATE_FORMAT(b.created_at, '%Y-%m-%d') AS created_at,
+               m.name AS writer_name,
+               (SELECT COUNT(*) FROM ATTACH_FILE a WHERE a.board_id = b.board_id) AS file_count
+          FROM BOARD b
+          JOIN MEMBER m ON m.member_id = b.writer_id
+         WHERE b.board_type = #{boardType}
+           AND b.pinned_yn = 'Y'
+         ORDER BY b.board_id DESC
+    </select>
+
     <select id="selectBoardCount" parameterType="BoardSearchVO" resultType="int">
         SELECT COUNT(*)
           FROM BOARD b
@@ -43,7 +59,7 @@
     </select>
 
     <select id="selectBoard" resultType="BoardVO">
-        SELECT b.board_id, b.board_type, b.title, b.content, b.writer_id, b.view_count,
+        SELECT b.board_id, b.board_type, b.title, b.content, b.writer_id, b.view_count, b.pinned_yn,
                DATE_FORMAT(b.created_at, '%Y-%m-%d %H:%i') AS created_at,
                m.name AS writer_name
           FROM BOARD b
@@ -57,14 +73,15 @@
     </update>
 
     <insert id="insertBoard" parameterType="BoardVO" useGeneratedKeys="true" keyProperty="boardId">
-        INSERT INTO BOARD (board_type, title, content, writer_id, view_count, created_at)
-        VALUES (#{boardType}, #{title}, #{content}, #{writerId}, 0, NOW())
+        INSERT INTO BOARD (board_type, title, content, writer_id, view_count, pinned_yn, created_at)
+        VALUES (#{boardType}, #{title}, #{content}, #{writerId}, 0, #{pinnedYn}, NOW())
     </insert>
 
     <update id="updateBoard" parameterType="BoardVO">
         UPDATE BOARD
-           SET title   = #{title},
-               content = #{content}
+           SET title     = #{title},
+               content   = #{content},
+               pinned_yn = #{pinnedYn}
          WHERE board_id = #{boardId}
     </update>
 
@@ -73,10 +90,10 @@
     </delete>
 
     <select id="selectRecentList" resultType="BoardVO">
-        SELECT board_id, board_type, title, DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+        SELECT board_id, board_type, title, pinned_yn, DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
           FROM BOARD
          WHERE board_type = #{boardType}
-         ORDER BY board_id DESC
+         ORDER BY pinned_yn DESC, board_id DESC
          LIMIT #{count}
     </select>
 

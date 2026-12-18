@@ -17,21 +17,23 @@
 
 **사용자**
 1. 회원가입·로그인: 세션 기반, BCrypt 비밀번호 암호화, 아이디 중복 확인(AJAX)
-2. 시설 목록·상세: 시설명, 위치, 수용 인원, 사진
-3. 예약 신청: 날짜·시간대 선택, **중복 예약 차단**
+2. 시설 목록·상세: 시설명, 위치, 수용 인원, 사진, **월별 예약 현황 달력**(예약가능·대기접수·예약불가, 공휴일 표시)
+3. 예약 신청: 날짜·시간대 선택, 신청서(이용 인원·단체명·연락처) + 필수 동의(이용 수칙·개인정보 수집), **중복 예약 차단**
 4. 내 예약: 상태(대기·승인·반려·취소) 확인, 이용 전 취소
-5. 공지사항·문의 게시판: 검색, 페이징, 다중 파일 첨부·다운로드
+5. 공지사항·문의 게시판: 검색, 페이징, 다중 파일 첨부·다운로드, 주요 공지 상단 고정, 본문 속 이미지(`{{img:N}}`)
 
 **관리자**
 
 6. 시설 관리: 등록·수정·삭제 (예약 이력이 있으면 삭제 대신 '사용 안 함' 처리)
-7. 예약 승인·반려: 반려 사유 입력
+7. 예약 승인·반려: 반려 사유 입력, 이용일 가까운 순 / 최근 신청 순 정렬
 8. 통계: 시설별 건수·이용률, 월별 건수 (JOIN, GROUP BY)
 9. 엑셀 다운로드: 검색 조건 그대로 xlsx로 내려받기
 
 **추가**
 
-10. REST API: `GET /api/facilities/{id}/slots?date=yyyy-MM-dd` → JSON, 예약 화면에서 fetch로 호출
+10. REST API (화면에서 fetch로 호출)
+    - `GET /api/facilities/{id}/slots?date=yyyy-MM-dd` : 하루 시간대별 예약 가능 여부
+    - `GET /api/facilities/{id}/calendar?month=yyyy-MM` : 월 달력 날짜별 상태·잔여 시간·공휴일
 11. SQL 최적화: 예약 10만 건으로 인덱스 생성 전·후 비교 (`db/04_index_test.sql`)
 
 ## 실행 방법
@@ -43,16 +45,26 @@ mysql -u root -p < db/02_data.sql       # 앱 접속 계정(facility) + 초기 �
 mysql -u root -p < db/03_bulk_100k.sql  # (선택) 성능 테스트용 예약 10만 건
 ```
 
-### 2. 설정 확인
+### 2. 시설 사진·공지 이미지 복사
+초기 데이터의 시설 사진은 `db/sample-images/facility/`, 예약 방법 안내 공지의 화면 사진은 `db/sample-images/board/` 에 있습니다. 앱은 업로드 폴더에서 사진을 읽으므로 한 번 복사해 둡니다.
+```bat
+xcopy db\sample-images\facility C:\facility-upload\facility\ /I /Y
+xcopy db\sample-images\board C:\facility-upload\board\ /I /Y
+```
+사진 출처와 라이선스는 [db/sample-images/CREDITS.md](db/sample-images/CREDITS.md) 를 참고하세요.
+
+### 3. 설정 확인
 `src/main/resources/egovframework/egovProps/globals.properties`
 - DB 접속 정보 (기본값: `facility` / `facility1234`)
 - `Globals.fileStorePath`: 업로드 파일 저장 폴더 (기본값 `C:/facility-upload`, 없으면 자동 생성)
 
-### 3. 실행
+### 4. 실행
 ```bash
 mvn jetty:run
 ```
 → http://localhost:8080 접속
+
+다른 포트로 실행하려면 `mvn jetty:run -Djetty.port=8081`
 
 또는 전자정부 표준프레임워크 개발환경(eGovFrame IDE)에서 **Import → Existing Maven Project**로 가져온 다음 Tomcat 9에 올려도 됩니다.
 
@@ -61,6 +73,8 @@ mvn jetty:run
 |---|---|---|
 | 관리자 | admin | admin1234 |
 | 일반 | user1 ~ user5 | user1234 |
+
+> 시설은 광주 서구 풍암동의 실제 시설 이름을 사용했지만, 설명·수용 인원·이용 규칙은 시연용 예시입니다.
 
 ## 프로젝트 구조
 
