@@ -30,6 +30,7 @@
             <td>${r.useDate}</td>
             <td>${r.startTime} ~ ${r.endTime}</td>
             <td class="left"><c:out value="${r.purpose}"/>
+                <c:if test="${not empty r.headCount}"><div class="muted small"><c:out value="${empty r.groupName ? '개인' : r.groupName}"/> · ${r.headCount}명</div></c:if>
                 <c:if test="${r.status == 'REJECTED'}">
                     <div class="reject-reason">반려 사유 : <c:out value="${r.rejectReason}"/></div>
                 </c:if>

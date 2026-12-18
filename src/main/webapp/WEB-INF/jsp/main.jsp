@@ -38,7 +38,7 @@
         </div>
         <ul class="simple-list">
             <c:forEach var="b" items="${noticeList}">
-                <li><a href="${ctx}/board/notice/view.do?boardId=${b.boardId}"><c:out value="${b.title}"/></a><span class="muted">${b.createdAt}</span></li>
+                <li><a href="${ctx}/board/notice/view.do?boardId=${b.boardId}"><c:if test="${b.pinned}"><span class="badge-pin">주요</span> </c:if><c:out value="${b.title}"/></a><span class="muted">${b.createdAt}</span></li>
             </c:forEach>
             <c:if test="${empty noticeList}"><li class="muted">등록된 공지가 없습니다.</li></c:if>
         </ul>

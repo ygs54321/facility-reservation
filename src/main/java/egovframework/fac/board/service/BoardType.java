@@ -32,4 +32,9 @@ public enum BoardType {
     public String getPath() { return path; }
     public String getTitle() { return title; }
     public boolean isAdminOnlyWrite() { return adminOnlyWrite; }
+
+    /** 게시글당 첨부 개수 : 공지(설명용 화면 사진 포함)는 10개, 문의는 5개 */
+    public int getMaxFiles() {
+        return this == NOTICE ? 10 : 5;
+    }
 }

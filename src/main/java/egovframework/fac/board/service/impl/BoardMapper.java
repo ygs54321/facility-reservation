@@ -14,6 +14,8 @@ public interface BoardMapper {
 
     List<BoardVO> selectBoardList(BoardSearchVO search);
 
+    List<BoardVO> selectPinnedList(String boardType);
+
     int selectBoardCount(BoardSearchVO search);
 
     BoardVO selectBoard(@Param("boardType") String boardType, @Param("boardId") Long boardId);

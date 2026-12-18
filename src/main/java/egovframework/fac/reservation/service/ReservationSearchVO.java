@@ -15,6 +15,11 @@ public class ReservationSearchVO extends SearchVO {
     private String fromDate;
     /** yyyy-MM-dd */
     private String toDate;
+    /** 정렬 : upcoming(이용일 가까운 순) / recent(최근 신청 순, 기본) */
+    private String sortOrder;
+
+    public String getSortOrder() { return sortOrder; }
+    public void setSortOrder(String sortOrder) { this.sortOrder = sortOrder; }
 
     public Long getMemberId() { return memberId; }
     public void setMemberId(Long memberId) { this.memberId = memberId; }

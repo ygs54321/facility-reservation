@@ -53,6 +53,11 @@ public class MemberServiceImpl extends EgovAbstractServiceImpl implements Member
     }
 
     @Override
+    public String selectPhone(Long memberId) {
+        return memberId == null ? null : memberMapper.selectPhone(memberId);
+    }
+
+    @Override
     public LoginUser login(String loginId, String rawPassword) {
         MemberVO m = StringUtils.hasText(loginId) ? memberMapper.selectMemberByLoginId(loginId.trim()) : null;
         // 아이디 없음 / 비밀번호 틀림을 구분하지 않는다 (계정 존재 여부 노출 방지)

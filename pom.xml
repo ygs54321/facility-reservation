@@ -16,6 +16,8 @@
         <egovframework.rte.version>4.2.0</egovframework.rte.version>
         <spring.version>5.3.27</spring.version>
         <log4j2.version>2.20.0</log4j2.version>
+        <!-- mvn jetty:run -Djetty.port=8081 처럼 바꿔 실행 가능 -->
+        <jetty.port>8080</jetty.port>
     </properties>
 
     <repositories>
@@ -167,7 +169,7 @@
                         <contextPath>/</contextPath>
                     </webApp>
                     <httpConnector>
-                        <port>8080</port>
+                        <port>${jetty.port}</port>
                     </httpConnector>
                 </configuration>
             </plugin>
