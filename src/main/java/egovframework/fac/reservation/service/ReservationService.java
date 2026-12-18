@@ -9,6 +9,9 @@ public interface ReservationService {
     /** 해당 날짜의 1시간 단위 시간대와 예약 가능 여부 */
     List<TimeSlot> selectTimeSlots(Long facilityId, String useDate);
 
+    /** 월 달력 : 날짜별 예약 가능 여부 (month = yyyy-MM) */
+    List<CalendarDay> selectCalendar(Long facilityId, String month);
+
     /** 예약 신청 (중복 시간 신청 불가). 생성된 예약번호 반환 */
     Long applyReservation(ReservationVO reservation);
 

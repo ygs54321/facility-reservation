@@ -1,5 +1,6 @@
 package egovframework.fac.reservation.web;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,6 +40,20 @@ public class ReservationApiController {
         body.put("date", date);
         body.put("maxHours", ReservationPolicy.MAX_HOURS);
         body.put("slots", reservationService.selectTimeSlots(facilityId, date));
+        return body;
+    }
+
+    /**
+     * 월 달력 : GET /api/facilities/3/calendar?month=2027-05
+     * days[] : date, day, dayOfWeek(1=월~7=일), holiday, status(AVAILABLE/PENDING/FULL/PAST/NOT_OPEN), free, total, pending
+     */
+    @GetMapping(value = "/api/facilities/{facilityId}/calendar", produces = "application/json;charset=UTF-8")
+    public Map<String, Object> calendar(@PathVariable Long facilityId, @RequestParam String month) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("facilityId", facilityId);
+        body.put("month", month);
+        body.put("today", LocalDate.now().toString());
+        body.put("days", reservationService.selectCalendar(facilityId, month));
         return body;
     }
 

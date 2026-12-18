@@ -8,20 +8,23 @@
 
 <article class="card board-view">
     <header>
-        <h3><c:out value="${board.title}"/></h3>
+        <h3><c:if test="${board.pinned}"><span class="badge-pin">주요</span> </c:if><c:out value="${board.title}"/></h3>
         <p class="muted">
             <c:out value="${board.writerName}"/> · ${board.createdAt} · 조회 <fmt:formatNumber value="${board.viewCount}"/>
         </p>
     </header>
 
-    <%-- XSS 방지 : c:out 으로 이스케이프, 줄바꿈은 CSS(pre-wrap)로 표시 --%>
-    <div class="content pre-wrap"><c:out value="${board.content}"/></div>
+    <%-- XSS 방지 : 글자는 c:out 으로 이스케이프, 줄바꿈은 CSS(pre-wrap)로 표시.
+         {{img:N}} 은 이 글의 N번째 첨부 이미지로 바뀐다 (BoardVO.getContentBlocks) --%>
+    <div class="content"><c:forEach var="blk" items="${board.contentBlocks}"><c:choose><c:when test="${blk.imageBlock}"><figure class="content-img"><img src="${ctx}/board/file/image.do?fileId=${blk.image.fileId}" alt="<c:out value='${blk.image.originalName}'/>" loading="lazy"></figure></c:when><c:otherwise><div class="pre-wrap"><c:out value="${fn:trim(blk.text)}"/></div></c:otherwise></c:choose></c:forEach></div>
 
-    <c:if test="${not empty board.files}">
+    <c:set var="hasFileToList" value="false"/>
+    <c:forEach var="f" items="${board.files}"><c:if test="${not f.inline}"><c:set var="hasFileToList" value="true"/></c:if></c:forEach>
+    <c:if test="${hasFileToList}">
         <ul class="file-list">
             <c:forEach var="f" items="${board.files}">
-                <li><a href="${ctx}/board/file/download.do?fileId=${f.fileId}">📎 <c:out value="${f.originalName}"/></a>
-                    <span class="muted small">(${f.fileSizeText})</span></li>
+                <c:if test="${not f.inline}"><li><a href="${ctx}/board/file/download.do?fileId=${f.fileId}">📎 <c:out value="${f.originalName}"/></a>
+                    <span class="muted small">(${f.fileSizeText})</span></li></c:if>
             </c:forEach>
         </ul>
     </c:if>

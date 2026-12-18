@@ -15,6 +15,11 @@ public interface ReservationMapper {
     /** 해당 날짜에 시간을 차지하고 있는(대기·승인) 예약들 */
     List<ReservationVO> selectOccupiedTimes(@Param("facilityId") Long facilityId, @Param("useDate") String useDate);
 
+    /** 기간 안의 대기·승인 예약 (달력용) */
+    List<ReservationVO> selectOccupiedInRange(@Param("facilityId") Long facilityId,
+                                              @Param("fromDate") String fromDate,
+                                              @Param("toDate") String toDate);
+
     /** [startTime, endTime) 와 겹치는 대기·승인 예약 수 */
     int countOverlap(ReservationVO reservation);
 

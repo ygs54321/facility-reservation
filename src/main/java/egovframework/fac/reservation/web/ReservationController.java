@@ -18,6 +18,7 @@ import egovframework.fac.cmm.BizException;
 import egovframework.fac.cmm.LoginUser;
 import egovframework.fac.facility.service.FacilityService;
 import egovframework.fac.facility.service.FacilityVO;
+import egovframework.fac.member.service.MemberService;
 import egovframework.fac.reservation.service.ReservationPolicy;
 import egovframework.fac.reservation.service.ReservationSearchVO;
 import egovframework.fac.reservation.service.ReservationService;
@@ -34,9 +35,13 @@ public class ReservationController {
     @Resource(name = "facilityService")
     private FacilityService facilityService;
 
+    @Resource(name = "memberService")
+    private MemberService memberService;
+
     @GetMapping("/reservation/form.do")
     public String form(@RequestParam Long facilityId,
-                       @RequestParam(required = false) String useDate, Model model) {
+                       @RequestParam(required = false) String useDate,
+                       @SessionAttribute(LoginUser.SESSION_KEY) LoginUser user, Model model) {
         FacilityVO facility = facilityService.selectFacility(facilityId);
         if (!facility.isActive()) {
             throw new BizException("현재 예약을 받지 않는 시설입니다.");
@@ -47,6 +52,10 @@ public class ReservationController {
         model.addAttribute("minDate", today.toString());
         model.addAttribute("maxDate", today.plusDays(ReservationPolicy.MAX_DAYS_AHEAD).toString());
         model.addAttribute("maxHours", ReservationPolicy.MAX_HOURS);
+        // 오류로 되돌아온 경우엔 입력값(flash)을 그대로 두고, 처음이면 회원 연락처로 채운다
+        if (!model.containsAttribute("contactPhone")) {
+            model.addAttribute("contactPhone", memberService.selectPhone(user.getMemberId()));
+        }
         return "reservation/form";
     }
 
@@ -59,6 +68,9 @@ public class ReservationController {
         } catch (BizException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             ra.addFlashAttribute("purpose", reservation.getPurpose());
+            ra.addFlashAttribute("headCount", reservation.getHeadCount());
+            ra.addFlashAttribute("groupName", reservation.getGroupName());
+            ra.addFlashAttribute("contactPhone", reservation.getContactPhone());
             ra.addAttribute("facilityId", reservation.getFacilityId());
             ra.addAttribute("useDate", reservation.getUseDate());
             return "redirect:/reservation/form.do";

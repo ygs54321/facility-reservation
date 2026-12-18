@@ -41,9 +41,9 @@ public class AdminReservationController {
 
     private static final String[] EXCEL_HEADERS = {
         "예약번호", "시설명", "신청자", "아이디", "연락처", "이용일", "시작", "종료",
-        "사용 목적", "상태", "반려 사유", "신청 일시", "처리 일시"
+        "단체명", "이용 인원", "사용 목적", "상태", "반려 사유", "신청 일시", "처리 일시"
     };
-    private static final int[] EXCEL_WIDTHS = {10, 20, 10, 12, 15, 12, 8, 8, 40, 8, 30, 18, 18};
+    private static final int[] EXCEL_WIDTHS = {10, 20, 10, 12, 15, 12, 8, 8, 22, 10, 40, 8, 30, 18, 18};
 
     @Resource(name = "reservationService")
     private ReservationService reservationService;
@@ -54,6 +54,10 @@ public class AdminReservationController {
     @GetMapping("/admin/reservation/list.do")
     public String list(@ModelAttribute("searchVO") ReservationSearchVO searchVO, Model model) {
         searchVO.setMemberId(null);
+        // 관리자는 곧 처리해야 할 예약을 먼저 보도록 기본 정렬을 '이용일 가까운 순'으로
+        if (!"recent".equals(searchVO.getSortOrder())) {
+            searchVO.setSortOrder("upcoming");
+        }
         PaginationInfo paginationInfo = searchVO.buildPagination(reservationService.selectReservationCount(searchVO));
         model.addAttribute("reservationList", reservationService.selectReservationList(searchVO));
         model.addAttribute("paginationInfo", paginationInfo);
@@ -118,10 +122,16 @@ public class AdminReservationController {
                 row.createCell(c++).setCellValue(r.getFacilityName());
                 row.createCell(c++).setCellValue(r.getMemberName());
                 row.createCell(c++).setCellValue(r.getLoginId());
-                row.createCell(c++).setCellValue(nvl(r.getPhone()));
+                // 신청서에 적은 연락처 우선, 예전 데이터(연락처 없음)는 회원 연락처
+                row.createCell(c++).setCellValue(nvl(r.getContactPhone() != null ? r.getContactPhone() : r.getPhone()));
                 row.createCell(c++).setCellValue(r.getUseDate());
                 row.createCell(c++).setCellValue(r.getStartTime());
                 row.createCell(c++).setCellValue(r.getEndTime());
+                row.createCell(c++).setCellValue(nvl(r.getGroupName()));
+                if (r.getHeadCount() != null) {
+                    row.createCell(c).setCellValue(r.getHeadCount());
+                }
+                c++;
                 row.createCell(c++).setCellValue(r.getPurpose());
                 row.createCell(c++).setCellValue(r.getStatusLabel());
                 row.createCell(c++).setCellValue(nvl(r.getRejectReason()));

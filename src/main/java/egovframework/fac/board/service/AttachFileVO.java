@@ -11,6 +11,17 @@ public class AttachFileVO implements Serializable {
     private String originalName;
     private String savedName;
     private Long fileSize;
+    /** 본문에 {{img:N}} 으로 끼워 넣은 이미지인지 (첨부 목록에서는 숨김) */
+    private boolean inline;
+
+    public boolean isImage() {
+        String n = originalName == null ? "" : originalName.toLowerCase(java.util.Locale.ROOT);
+        int dot = n.lastIndexOf('.');
+        return dot >= 0 && egovframework.fac.cmm.FileStore.IMAGE_EXT.contains(n.substring(dot + 1));
+    }
+
+    public boolean isInline() { return inline; }
+    public void setInline(boolean inline) { this.inline = inline; }
 
     /** 화면 표시용 (예: 1.2 MB) */
     public String getFileSizeText() {
