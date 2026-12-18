@@ -3,6 +3,7 @@
 --  - 시설 5개 x 하루 13개 시간대(09~22시) 를 순서대로 채워서
 --    "같은 시설·같은 시간 중복 예약"이 생기지 않도록 만든다.
 --  - 2022-01-01 부터 약 1,539일치 (2026-03 경까지) → 실제 신규 예약과 겹치지 않음
+--  - 상태 : 승인 70% / 반려 10% / 취소 20% (지난 예약이라 대기 상태는 없음)
 -- 실행 전: 01_schema.sql, 02_data.sql 실행
 -- =========================================================
 USE facility_db;
@@ -26,8 +27,7 @@ SELECT
     CASE
         WHEN n % 10 < 7 THEN 'APPROVED'
         WHEN n % 10 = 7 THEN 'REJECTED'
-        WHEN n % 10 = 8 THEN 'CANCELED'
-        ELSE 'PENDING'
+        ELSE 'CANCELED'   -- 모두 지난 날짜이므로 '대기(PENDING)'는 만들지 않는다
     END                                                              AS status,
     CASE WHEN n % 10 = 7 THEN '테스트 반려' END                       AS reject_reason,
     DATE_SUB(DATE_ADD('2022-01-01', INTERVAL FLOOR(n / 65) DAY), INTERVAL 3 DAY) AS created_at,

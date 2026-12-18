@@ -16,6 +16,11 @@
         <label for="title">제목 <em>*</em></label>
         <input type="text" id="title" name="title" value="<c:out value='${board.title}'/>" maxlength="200" required>
 
+        <c:if test="${boardType.code == 'NOTICE' and loginUser.admin}">
+            <label class="inline pin-check"><input type="checkbox" name="pinnedYn" value="Y" ${board.pinned ? 'checked' : ''}>
+                주요 공지로 목록 맨 위에 고정</label>
+        </c:if>
+
         <label for="content">내용 <em>*</em></label>
         <textarea id="content" name="content" rows="14" required><c:out value="${board.content}"/></textarea>
 
@@ -29,7 +34,8 @@
             </ul>
         </c:if>
 
-        <label for="uploadFiles">첨부파일 <span class="muted small">(최대 5개, 파일당 10MB · jsp/exe 등 실행 파일 불가)</span></label>
+        <label for="uploadFiles">첨부파일 <span class="muted small">(최대 ${boardType.maxFiles}개, 파일당 10MB · jsp/exe 등 실행 파일 불가)</span></label>
+        <p class="hint muted">본문에 <code>{{img:1}}</code> 처럼 쓰면 첫 번째 첨부 이미지가 그 위치에 보입니다. (jpg·png·gif)</p>
         <input type="file" id="uploadFiles" name="uploadFiles" multiple>
 
         <div class="mt">

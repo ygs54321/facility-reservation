@@ -25,8 +25,6 @@ import egovframework.fac.cmm.LoginUser;
 @Service("boardService")
 public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardService {
 
-    private static final int MAX_FILES = 5;
-
     @Resource(name = "boardMapper")
     private BoardMapper boardMapper;
 
@@ -36,6 +34,11 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
     @Override
     public List<BoardVO> selectBoardList(BoardSearchVO search) {
         return boardMapper.selectBoardList(search);
+    }
+
+    @Override
+    public List<BoardVO> selectPinnedList(BoardType type) {
+        return boardMapper.selectPinnedList(type.getCode());
     }
 
     @Override
@@ -65,10 +68,11 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
             throw new BizException(type.getTitle() + "은(는) 관리자만 작성할 수 있습니다.");
         }
         validate(board);
+        applyPinned(type, board, user);
         board.setBoardType(type.getCode());
         board.setWriterId(user.getMemberId());
         boardMapper.insertBoard(board);
-        saveFiles(board.getBoardId(), files, 0);
+        saveFiles(board.getBoardId(), files, 0, type.getMaxFiles());
         return board.getBoardId();
     }
 
@@ -81,6 +85,7 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
             throw new BizException("작성자 본인만 수정할 수 있습니다.");
         }
         validate(board);
+        applyPinned(type, board, user);
         boardMapper.updateBoard(board);
 
         int remain = old.getFiles().size();
@@ -93,7 +98,7 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                 }
             }
         }
-        saveFiles(old.getBoardId(), files, remain);
+        saveFiles(old.getBoardId(), files, remain, type.getMaxFiles());
     }
 
     @Override
@@ -130,7 +135,7 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
 
     /* ------------------------------------------------------------------ */
 
-    private void saveFiles(Long boardId, List<MultipartFile> files, int existingCount) {
+    private void saveFiles(Long boardId, List<MultipartFile> files, int existingCount, int maxFiles) {
         List<MultipartFile> valid = new ArrayList<>();
         if (files != null) {
             for (MultipartFile f : files) {
@@ -139,8 +144,8 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                 }
             }
         }
-        if (existingCount + valid.size() > MAX_FILES) {
-            throw new BizException("첨부파일은 게시글당 최대 " + MAX_FILES + "개까지 올릴 수 있습니다.");
+        if (!valid.isEmpty() && existingCount + valid.size() > maxFiles) {
+            throw new BizException("첨부파일은 게시글당 최대 " + maxFiles + "개까지 올릴 수 있습니다.");
         }
         for (MultipartFile mf : valid) {
             String savedName = fileStore.save(mf, FileStore.DIR_BOARD, null);
@@ -175,6 +180,12 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                 }
             }
         });
+    }
+
+    /** 상단 고정은 공지사항 + 관리자만 (파라미터 조작으로 문의글을 고정하지 못하게) */
+    private static void applyPinned(BoardType type, BoardVO b, LoginUser user) {
+        boolean allowed = type == BoardType.NOTICE && user.isAdmin();
+        b.setPinnedYn(allowed && "Y".equals(b.getPinnedYn()) ? "Y" : "N");
     }
 
     private static void validate(BoardVO b) {

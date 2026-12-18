@@ -4,9 +4,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import javax.annotation.Resource;
 
@@ -17,8 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import egovframework.fac.cmm.BizException;
+import egovframework.fac.cmm.KoreanHolidays;
 import egovframework.fac.facility.service.FacilityVO;
 import egovframework.fac.facility.service.impl.FacilityMapper;
+import egovframework.fac.reservation.service.CalendarDay;
 import egovframework.fac.reservation.service.ReservationPolicy;
 import egovframework.fac.reservation.service.ReservationSearchVO;
 import egovframework.fac.reservation.service.ReservationService;
@@ -30,6 +39,8 @@ import egovframework.fac.reservation.service.TimeSlot;
 public class ReservationServiceImpl extends EgovAbstractServiceImpl implements ReservationService {
 
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm");
+    /** 휴대폰·일반전화 (하이픈 포함) */
+    private static final Pattern PHONE = Pattern.compile("^0\\d{1,2}-\\d{3,4}-\\d{4}$");
 
     @Resource(name = "reservationMapper")
     private ReservationMapper reservationMapper;
@@ -66,6 +77,74 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
         return slots;
     }
 
+    @Override
+    public List<CalendarDay> selectCalendar(Long facilityId, String month) {
+        YearMonth ym;
+        try {
+            ym = YearMonth.parse(month);
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new BizException("월 형식이 올바르지 않습니다. (yyyy-MM)");
+        }
+        FacilityVO facility = facilityId == null ? null : facilityMapper.selectFacility(facilityId);
+        if (facility == null || !facility.isActive()) {
+            throw new BizException("예약할 수 없는 시설입니다.");
+        }
+
+        // 날짜별로 차지된 시각(정시) 모으기 + 승인 대기 건수
+        Map<String, Set<Integer>> occupied = new HashMap<>();
+        Map<String, Integer> pending = new HashMap<>();
+        for (ReservationVO r : reservationMapper.selectOccupiedInRange(
+                facilityId, ym.atDay(1).toString(), ym.atEndOfMonth().toString())) {
+            Set<Integer> hours = occupied.computeIfAbsent(r.getUseDate(), k -> new HashSet<>());
+            int end = LocalTime.parse(r.getEndTime()).getHour();
+            for (int h = LocalTime.parse(r.getStartTime()).getHour(); h < end; h++) {
+                hours.add(h);
+            }
+            if (ReservationStatus.PENDING.name().equals(r.getStatus())) {
+                pending.merge(r.getUseDate(), 1, Integer::sum);
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate lastOpenDay = now.toLocalDate().plusDays(ReservationPolicy.MAX_DAYS_AHEAD);
+        int total = ReservationPolicy.OPERATING_HOURS;
+        List<CalendarDay> days = new ArrayList<>();
+
+        for (int d = 1; d <= ym.lengthOfMonth(); d++) {
+            LocalDate date = ym.atDay(d);
+            String key = date.toString();
+            Set<Integer> taken = occupied.getOrDefault(key, Collections.emptySet());
+
+            int free = 0;
+            int future = 0;
+            for (int h = ReservationPolicy.OPEN_HOUR; h < ReservationPolicy.CLOSE_HOUR; h++) {
+                if (LocalDateTime.of(date, LocalTime.of(h, 0)).isAfter(now)) {
+                    future++;
+                    if (!taken.contains(h)) {
+                        free++;
+                    }
+                }
+            }
+            int pend = pending.getOrDefault(key, 0);
+
+            String status;
+            if (future == 0) {
+                status = CalendarDay.PAST;
+            } else if (date.isAfter(lastOpenDay)) {
+                status = CalendarDay.NOT_OPEN;
+            } else if (free == 0) {
+                status = CalendarDay.FULL;
+            } else if (pend > 0) {
+                status = CalendarDay.PENDING;
+            } else {
+                status = CalendarDay.AVAILABLE;
+            }
+            days.add(new CalendarDay(key, d, date.getDayOfWeek().getValue(), KoreanHolidays.nameOf(date),
+                    status, free, total, pend));
+        }
+        return days;
+    }
+
     /**
      * 예약 신청.
      *
@@ -87,10 +166,14 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
         r.setStartTime(start.format(HM));
         r.setEndTime(end.format(HM));
         r.setPurpose(r.getPurpose().trim());
+        validateApplicant(r);
 
         FacilityVO facility = facilityMapper.selectFacilityForUpdate(r.getFacilityId());
         if (facility == null || !facility.isActive()) {
             throw new BizException("예약할 수 없는 시설입니다.");
+        }
+        if (r.getHeadCount() > facility.getCapacity()) {
+            throw new BizException("이용 인원은 시설 수용 인원(" + facility.getCapacity() + "명) 이하로 입력해 주세요.");
         }
         if (reservationMapper.countOverlap(r) > 0) {
             throw new BizException("선택한 시간에 이미 예약(대기 포함)이 있습니다. 다른 시간을 선택해 주세요.");
@@ -220,6 +303,31 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
         }
     }
 
+    /** 신청서 항목 : 인원·단체명·연락처·필수 동의 (화면 검사와 별개로 서버에서 다시 검사) */
+    private static void validateApplicant(ReservationVO r) {
+        if (r.getHeadCount() == null || r.getHeadCount() < 1) {
+            throw new BizException("이용 인원을 1명 이상 입력해 주세요.");
+        }
+        String group = r.getGroupName() == null ? "" : r.getGroupName().trim();
+        if (group.length() > 100) {
+            throw new BizException("단체명은 100자 이내로 입력해 주세요.");
+        }
+        r.setGroupName(group.isEmpty() ? null : group);
+
+        String phone = r.getContactPhone() == null ? "" : r.getContactPhone().trim();
+        if (!PHONE.matcher(phone).matches()) {
+            throw new BizException("연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)");
+        }
+        r.setContactPhone(phone);
+
+        if (!r.isAgreeRules()) {
+            throw new BizException("시설 이용 수칙에 동의해야 신청할 수 있습니다.");
+        }
+        if (!r.isAgreePrivacy()) {
+            throw new BizException("개인정보 수집·이용에 동의해야 신청할 수 있습니다.");
+        }
+    }
+
     private static boolean overlaps(List<ReservationVO> occupied, String start, String end) {
         for (ReservationVO o : occupied) {
             // "HH:mm" 문자열은 사전순 = 시간순
@@ -250,6 +358,9 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
     private static void sanitize(ReservationSearchVO s) {
         if (StringUtils.hasText(s.getStatus()) && !ReservationStatus.isValid(s.getStatus())) {
             s.setStatus(null);
+        }
+        if (!"upcoming".equals(s.getSortOrder())) {
+            s.setSortOrder("recent");
         }
         if (!isDate(s.getFromDate())) {
             s.setFromDate(null);
