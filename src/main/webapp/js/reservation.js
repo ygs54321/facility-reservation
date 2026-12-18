@@ -112,15 +112,63 @@
 
     dateInput.addEventListener('change', loadSlots);
 
+    /* ---------- 신청 정보 / 동의 ---------- */
+    var headCount = document.getElementById('headCount');
+    var phone = document.getElementById('contactPhone');
+    var agreeAll = document.getElementById('agreeAll');
+    var agreeItems = document.querySelectorAll('.agree-item');
+
+    // 숫자만 입력해도 010-1234-5678 / 02-123-4567 형태로 하이픈을 넣어 준다
+    phone.addEventListener('input', function () {
+        var d = phone.value.replace(/\D/g, '').slice(0, 11);
+        var head = d.indexOf('02') === 0 ? 2 : 3;
+        if (d.length <= head) {
+            phone.value = d;
+        } else if (d.length <= head + 4) {
+            phone.value = d.slice(0, head) + '-' + d.slice(head);
+        } else {
+            var mid = d.length - head - 4;
+            phone.value = d.slice(0, head) + '-' + d.slice(head, head + mid) + '-' + d.slice(head + mid);
+        }
+    });
+
+    agreeAll.addEventListener('change', function () {
+        agreeItems.forEach(function (c) { c.checked = agreeAll.checked; });
+    });
+    agreeItems.forEach(function (c) {
+        c.addEventListener('change', function () {
+            agreeAll.checked = Array.prototype.every.call(agreeItems, function (x) { return x.checked; });
+        });
+    });
+
+    function fail(e, msg, el) {
+        e.preventDefault();
+        alert(msg);
+        if (el) { el.focus(); }
+    }
+
     document.getElementById('reserveForm').addEventListener('submit', function (e) {
         if (!startInput.value || !endInput.value) {
-            e.preventDefault();
-            alert('이용 시간을 선택해 주세요.');
-            return;
+            return fail(e, '이용 시간을 선택해 주세요.');
+        }
+        var n = parseInt(headCount.value, 10);
+        var max = parseInt(headCount.max, 10);
+        if (!(n >= 1)) {
+            return fail(e, '이용 인원을 1명 이상 입력해 주세요.', headCount);
+        }
+        if (n > max) {
+            return fail(e, '이용 인원은 시설 수용 인원(' + max + '명) 이하로 입력해 주세요.', headCount);
+        }
+        if (!/^0\d{1,2}-\d{3,4}-\d{4}$/.test(phone.value.trim())) {
+            return fail(e, '연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)', phone);
         }
         if (!document.getElementById('purpose').value.trim()) {
-            e.preventDefault();
-            alert('사용 목적을 입력해 주세요.');
+            return fail(e, '사용 목적을 입력해 주세요.', document.getElementById('purpose'));
+        }
+        for (var i = 0; i < agreeItems.length; i++) {
+            if (!agreeItems[i].checked) {
+                return fail(e, '필수 약관에 모두 동의해야 신청할 수 있습니다.', agreeItems[i]);
+            }
         }
     });
 

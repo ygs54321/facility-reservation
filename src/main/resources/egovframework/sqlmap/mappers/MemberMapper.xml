@@ -9,6 +9,11 @@
          WHERE login_id = #{loginId}
     </select>
 
+    <!-- 예약 신청서 연락처 기본값 -->
+    <select id="selectPhone" parameterType="long" resultType="string">
+        SELECT phone FROM MEMBER WHERE member_id = #{memberId}
+    </select>
+
     <select id="countByLoginId" parameterType="string" resultType="int">
         SELECT COUNT(*) FROM MEMBER WHERE login_id = #{loginId}
     </select>
