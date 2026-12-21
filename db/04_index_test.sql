@@ -2,7 +2,8 @@
 -- SQL 최적화 : 인덱스 생성 전/후 조회 속도 비교
 --  1) 03_bulk_100k.sql 로 10만 건 넣은 상태에서 실행
 --  2) 각 쿼리를 EXPLAIN ANALYZE 로 실행 → "actual time", "rows" 비교
---  3) 결과를 README 의 "성능 비교" 표에 기록
+--     (접근 방식 type 은 EXPLAIN ANALYZE 대신 EXPLAIN 으로 실행하면 나온다)
+--  3) 측정 결과 : README 의 "SQL 최적화 (인덱스 전·후 비교)"
 --
 -- ※ InnoDB 는 FK(facility_id, member_id) 에 단일 컬럼 인덱스를 자동 생성한다.
 --    그래서 "인덱스 전"도 facility_id 인덱스는 이미 있는 상태이며,
@@ -10,7 +11,7 @@
 -- =========================================================
 USE facility_db;
 
--- 결과 캐시 영향을 줄이기 위해 (MySQL 8 은 쿼리 캐시 없음) 같은 쿼리를 2~3회 돌려 평균을 본다.
+-- 결과 캐시 영향을 줄이기 위해 (MySQL 8 은 쿼리 캐시 없음) 같은 쿼리를 11번 돌려 첫 번째를 뺀 중앙값을 본다.
 
 -- ---------------------------------------------------------
 -- [BEFORE] 현재 인덱스 확인
@@ -102,6 +103,8 @@ SELECT reservation_id, use_date, status
  LIMIT 0, 10;
 
 -- 다시 "전" 상태로 돌리고 싶을 때
+--  복합 인덱스가 생기면 FK 용 자동 인덱스(fk_resv_facility)는 사라지므로, 먼저 다시 만들어야 복합 인덱스를 지울 수 있다. (SHOW INDEX 에 이미 있으면 생략)
+-- CREATE INDEX fk_resv_facility ON RESERVATION (facility_id);
 -- DROP INDEX idx_resv_facility_date ON RESERVATION;
 -- DROP INDEX idx_resv_status       ON RESERVATION;
 -- DROP INDEX idx_resv_use_date     ON RESERVATION;
