@@ -228,15 +228,13 @@ SELECT f.facility_id, f.name,
 ## Git 브랜치 전략
 
 ```
-main ← develop ← feature/member
-                 feature/facility
-                 feature/reservation
-                 feature/board
-                 feature/admin-stats
-                 feature/excel
-                 feature/rest-api
+작업 브랜치 → Pull Request → develop → Pull Request → main
 ```
-기능별 브랜치에서 작업하고 Pull Request로 develop에 병합한 다음, 배포 단위로 main에 병합합니다.
+1. 작업 단위로 브랜치를 만들어 커밋합니다. (기능은 `feature/`, 문서는 `docs/`)
+2. PR에 바뀐 점과 확인한 내용을 적고 `develop`에 병합합니다.
+3. `develop`을 `main`에 PR로 병합하고, 끝난 작업 브랜치는 삭제합니다.
+
+처음 프로젝트 구성만 `main`에 바로 올렸고, 이후 변경은 모두 이 순서를 따랐습니다. ([PR 목록](https://github.com/ygs54321/facility-reservation/pulls?q=is%3Apr))
 
 ## 더 해볼 것
 - CSRF 토큰 (Spring Security 도입 또는 세션 토큰 인터셉터)
