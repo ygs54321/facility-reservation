@@ -3,7 +3,7 @@
 <mapper namespace="egovframework.fac.facility.service.impl.FacilityMapper">
 
     <sql id="columns">
-        facility_id, name, location, capacity, description, image_path, use_yn
+        facility_id, name, district, dong, location, capacity, description, image_path, use_yn
     </sql>
 
     <select id="selectFacilityList" resultType="FacilityVO">
@@ -15,6 +15,32 @@
          ORDER BY use_yn DESC, facility_id
     </select>
 
+    <!-- 사용자 화면 : 동 선택 + 페이징 -->
+    <sql id="activeWhere">
+         WHERE use_yn = 'Y'
+        <if test="district != null and dong != null">
+           AND district = #{district}
+           AND dong     = #{dong}
+        </if>
+    </sql>
+
+    <select id="selectActiveFacilityList" parameterType="FacilitySearchVO" resultType="FacilityVO">
+        SELECT <include refid="columns"/>
+          FROM FACILITY
+        <include refid="activeWhere"/>
+         ORDER BY facility_id
+         LIMIT #{firstIndex}, #{recordCountPerPage}
+    </select>
+
+    <select id="selectActiveFacilityCount" parameterType="FacilitySearchVO" resultType="int">
+        SELECT COUNT(*) FROM FACILITY
+        <include refid="activeWhere"/>
+    </select>
+
+    <select id="selectActiveRegions" resultType="string">
+        SELECT CONCAT(district, ' ', dong) FROM FACILITY WHERE use_yn = 'Y'
+    </select>
+
     <select id="selectFacility" parameterType="long" resultType="FacilityVO">
         SELECT <include refid="columns"/> FROM FACILITY WHERE facility_id = #{facilityId}
     </select>
@@ -24,13 +50,15 @@
     </select>
 
     <insert id="insertFacility" parameterType="FacilityVO" useGeneratedKeys="true" keyProperty="facilityId">
-        INSERT INTO FACILITY (name, location, capacity, description, image_path, use_yn)
-        VALUES (#{name}, #{location}, #{capacity}, #{description}, #{imagePath}, #{useYn})
+        INSERT INTO FACILITY (name, district, dong, location, capacity, description, image_path, use_yn)
+        VALUES (#{name}, #{district}, #{dong}, #{location}, #{capacity}, #{description}, #{imagePath}, #{useYn})
     </insert>
 
     <update id="updateFacility" parameterType="FacilityVO">
         UPDATE FACILITY
            SET name        = #{name},
+               district    = #{district},
+               dong        = #{dong},
                location    = #{location},
                capacity    = #{capacity},
                description = #{description},
@@ -49,5 +77,9 @@
 
     <select id="countReservationByFacility" parameterType="long" resultType="int">
         SELECT COUNT(*) FROM RESERVATION WHERE facility_id = #{facilityId}
+    </select>
+
+    <select id="countFacilityByImage" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM FACILITY WHERE image_path = #{imagePath}
     </select>
 </mapper>

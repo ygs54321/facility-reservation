@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:if test="${not empty pageTitle}"><c:out value="${pageTitle}"/> | </c:if>공공시설 예약</title>
     <%-- CSS/JS 를 고치면 assetVer 를 올려서 브라우저가 예전 파일을 쓰지 않게 함 --%>
-    <c:set var="assetVer" value="20261218-7"/>
+    <c:set var="assetVer" value="20261221-9"/>
     <link rel="stylesheet" href="${ctx}/css/style.css?v=${assetVer}">
     <script>var CTX = '${ctx}';</script>
     <script src="${ctx}/js/common.js?v=${assetVer}" defer></script>
@@ -35,7 +35,7 @@
                class="${fn:startsWith(curPath, '/board/qna/') ? 'active' : ''}">문의게시판</a>
             <c:if test="${not empty loginUser}">
                 <a href="${ctx}/mypage/reservations.do"
-                   class="${fn:startsWith(curPath, '/mypage/') ? 'active' : ''}">내 예약</a>
+                   class="${fn:startsWith(curPath, '/mypage/reservations') ? 'active' : ''}">내 예약</a>
             </c:if>
             <c:if test="${loginUser.admin}">
                 <span class="gnb-admin">
@@ -55,7 +55,7 @@
                     <a class="btn btn-sm" href="${ctx}/member/join.do">회원가입</a>
                 </c:when>
                 <c:otherwise>
-                    <span><strong><c:out value="${loginUser.name}"/></strong>님<c:if test="${loginUser.admin}"> (관리자)</c:if></span>
+                    <a href="${ctx}/mypage/info.do" title="내 정보"><strong><c:out value="${loginUser.name}"/></strong>님<c:if test="${loginUser.admin}"> (관리자)</c:if></a>
                     <a href="${ctx}/member/logout.do">로그아웃</a>
                 </c:otherwise>
             </c:choose>

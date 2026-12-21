@@ -89,7 +89,7 @@
             </div>
         </div>
 
-        <div class="mt">
+        <div class="mt form-actions">
             <a class="btn btn-light" href="${ctx}/facility/detail.do?facilityId=${facility.facilityId}">취소</a>
             <button type="submit" class="btn">신청하기</button>
         </div>

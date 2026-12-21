@@ -1,6 +1,8 @@
 package egovframework.fac.facility.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Resource;
 
@@ -12,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import egovframework.fac.cmm.BizException;
 import egovframework.fac.cmm.FileStore;
+import egovframework.fac.cmm.GwangjuRegion;
+import egovframework.fac.facility.service.FacilitySearchVO;
 import egovframework.fac.facility.service.FacilityService;
 import egovframework.fac.facility.service.FacilityVO;
 
@@ -27,6 +31,25 @@ public class FacilityServiceImpl extends EgovAbstractServiceImpl implements Faci
     @Override
     public List<FacilityVO> selectFacilityList(boolean activeOnly) {
         return facilityMapper.selectFacilityList(activeOnly);
+    }
+
+    @Override
+    public List<FacilityVO> selectActiveFacilityList(FacilitySearchVO search) {
+        return facilityMapper.selectActiveFacilityList(search);
+    }
+
+    @Override
+    public int selectActiveFacilityCount(FacilitySearchVO search) {
+        return facilityMapper.selectActiveFacilityCount(search);
+    }
+
+    @Override
+    public Map<String, Integer> selectRegionCounts() {
+        Map<String, Integer> counts = new HashMap<>();
+        for (String region : facilityMapper.selectActiveRegions()) {
+            counts.merge(region, 1, Integer::sum);
+        }
+        return counts;
     }
 
     @Override
@@ -63,7 +86,7 @@ public class FacilityServiceImpl extends EgovAbstractServiceImpl implements Faci
         facilityMapper.updateFacility(facility);
 
         if (oldImage != null && !oldImage.equals(facility.getImagePath())) {
-            fileStore.delete(FileStore.DIR_FACILITY, oldImage);
+            deleteUnusedImage(oldImage);
         }
     }
 
@@ -77,14 +100,24 @@ public class FacilityServiceImpl extends EgovAbstractServiceImpl implements Faci
         }
         facilityMapper.deleteFacility(facilityId);
         if (f.getImagePath() != null) {
-            fileStore.delete(FileStore.DIR_FACILITY, f.getImagePath());
+            deleteUnusedImage(f.getImagePath());
         }
         return true;
+    }
+
+    /** 대표 사진은 여러 시설이 함께 쓰므로, 쓰는 시설이 하나도 없을 때만 파일을 지운다 */
+    private void deleteUnusedImage(String imagePath) {
+        if (facilityMapper.countFacilityByImage(imagePath) == 0) {
+            fileStore.delete(FileStore.DIR_FACILITY, imagePath);
+        }
     }
 
     private void validate(FacilityVO f) {
         if (!StringUtils.hasText(f.getName()) || f.getName().length() > 100) {
             throw new BizException("시설명을 100자 이내로 입력해 주세요.");
+        }
+        if (!GwangjuRegion.isValid(f.getDistrict(), f.getDong())) {
+            throw new BizException("시설이 있는 동을 선택해 주세요.");
         }
         if (!StringUtils.hasText(f.getLocation()) || f.getLocation().length() > 200) {
             throw new BizException("위치를 200자 이내로 입력해 주세요.");

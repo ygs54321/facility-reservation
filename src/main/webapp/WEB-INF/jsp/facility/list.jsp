@@ -5,6 +5,9 @@
 
 <h2 class="page-title">시설 안내·예약</h2>
 
+<c:set var="regionAction" value="${ctx}/facility/list.do"/>
+<%@ include file="/WEB-INF/jsp/common/regionSelect.jsp" %>
+
 <div class="facility-grid">
     <c:forEach var="f" items="${facilityList}">
         <div class="facility-card facility-card-col">
@@ -25,7 +28,9 @@
     </c:forEach>
 </div>
 <c:if test="${empty facilityList}">
-    <p class="empty">현재 예약 가능한 시설이 없습니다.</p>
+    <p class="empty">${empty region ? '현재' : region.concat('에는 아직')} 예약 가능한 시설이 없습니다.</p>
 </c:if>
+
+<%@ include file="/WEB-INF/jsp/common/paging.jsp" %>
 
 <%@ include file="/WEB-INF/jsp/common/footer.jsp" %>

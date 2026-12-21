@@ -16,7 +16,8 @@
 
         <button type="submit" class="btn btn-block mt">로그인</button>
     </form>
-    <p class="center mt muted">아직 회원이 아니신가요? <a href="${ctx}/member/join.do">회원가입</a></p>
+    <p class="center mt"><a href="${ctx}/member/findId.do">아이디 찾기</a> <span class="muted">|</span> <a href="${ctx}/member/findPassword.do">비밀번호 찾기</a></p>
+    <p class="center muted">아직 회원이 아니신가요? <a href="${ctx}/member/join.do">회원가입</a></p>
     <p class="center muted small">테스트 계정 : admin / admin1234 (관리자), user1 / user1234 (일반)</p>
 </section>
 

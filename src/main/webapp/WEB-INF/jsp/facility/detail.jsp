@@ -32,7 +32,7 @@
             <p class="muted small fcal-help">예약가능·대기접수 날짜를 누르면 신청 화면으로 이동합니다. 대기접수는 승인 대기 중인 신청이 있는 날입니다.</p>
         </div>
     </div>
-    <div>
+    <div class="facility-info">
         <h2><c:out value="${facility.name}"/>
             <c:if test="${!facility.active}"><span class="badge badge-CANCELED">예약 중지</span></c:if>
         </h2>
@@ -42,7 +42,7 @@
             <tr><th>운영 시간</th><td>09:00 ~ 22:00 (1시간 단위, 최대 4시간)</td></tr>
         </table>
         <div class="pre-wrap mt"><c:out value="${facility.description}"/></div>
-        <p class="mt">
+        <p class="mt form-actions">
             <a class="btn btn-light" href="${ctx}/facility/list.do">목록</a>
             <c:if test="${facility.active}">
                 <a class="btn" href="${ctx}/reservation/form.do?facilityId=${facility.facilityId}">예약 신청</a>
