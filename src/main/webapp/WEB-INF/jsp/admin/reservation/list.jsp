@@ -49,7 +49,7 @@
             <td class="left"><c:out value="${r.facilityName}"/></td>
             <td><c:out value="${r.memberName}"/><div class="muted small"><c:out value="${r.loginId}"/></div>
                 <div class="muted small nowrap"><c:out value="${empty r.contactPhone ? r.phone : r.contactPhone}"/></div></td>
-            <td>${r.useDate}</td>
+            <td class="nowrap">${r.useDate}</td>
             <td class="nowrap">${r.startTime} ~ ${r.endTime}</td>
             <td class="left"><c:out value="${r.purpose}"/>
                 <c:if test="${not empty r.headCount}"><div class="muted small"><c:out value="${empty r.groupName ? '개인' : r.groupName}"/> · ${r.headCount}명</div></c:if>

@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS ATTACH_FILE;
 DROP TABLE IF EXISTS BOARD;
 DROP TABLE IF EXISTS RESERVATION;
 DROP TABLE IF EXISTS FACILITY;
+DROP TABLE IF EXISTS EMAIL_VERIFICATION;
 DROP TABLE IF EXISTS MEMBER;
 
 CREATE TABLE MEMBER (
@@ -16,15 +17,38 @@ CREATE TABLE MEMBER (
     password    VARCHAR(100) NOT NULL                COMMENT 'BCrypt 해시',
     name        VARCHAR(30)  NOT NULL                COMMENT '이름',
     phone       VARCHAR(20)                          COMMENT '연락처',
+    email       VARCHAR(100)                         COMMENT '인증된 이메일 (소문자, 초기 데이터는 NULL)',
     role        VARCHAR(10)  NOT NULL DEFAULT 'USER' COMMENT 'USER / ADMIN',
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    agreed_at       DATETIME                         COMMENT '필수 약관(만 14세 이상·이용약관·개인정보) 동의 일시',
+    phone_agreed_at DATETIME                         COMMENT '휴대폰 번호 수집(선택) 동의 일시',
+    auth_version    INT          NOT NULL DEFAULT 0  COMMENT '비밀번호 변경·탈퇴 때 1 증가 (예전 로그인 차단)',
+    withdrawn_at    DATETIME                         COMMENT '탈퇴 일시 (개인정보는 삭제하고 행만 남김)',
     PRIMARY KEY (member_id),
-    UNIQUE KEY uk_member_login_id (login_id)
+    UNIQUE KEY uk_member_login_id (login_id),
+    UNIQUE KEY uk_member_email (email)
 ) ENGINE=InnoDB COMMENT='회원';
+
+CREATE TABLE EMAIL_VERIFICATION (
+    verification_id BIGINT       NOT NULL AUTO_INCREMENT COMMENT '발송 번호',
+    purpose         VARCHAR(10)  NOT NULL DEFAULT 'JOIN' COMMENT '용도 JOIN/FIND_ID/RESET_PW',
+    email           VARCHAR(100) NOT NULL                COMMENT '받는 이메일 (소문자)',
+    code_hash       VARCHAR(100) NOT NULL                COMMENT '인증번호 BCrypt 해시',
+    request_ip      VARCHAR(45)  NOT NULL                COMMENT '요청 IP (발송 횟수 제한용)',
+    attempt_count   INT          NOT NULL DEFAULT 0      COMMENT '입력 횟수',
+    created_at      DATETIME     NOT NULL                COMMENT '발송 일시',
+    expires_at      DATETIME     NOT NULL                COMMENT '만료 일시',
+    verified_at     DATETIME                             COMMENT '인증 완료 일시',
+    PRIMARY KEY (verification_id),
+    KEY idx_email_verification_email (email, created_at),
+    KEY idx_email_verification_ip (request_ip, created_at)
+) ENGINE=InnoDB COMMENT='이메일 인증번호 (24시간 보관)';
 
 CREATE TABLE FACILITY (
     facility_id BIGINT       NOT NULL AUTO_INCREMENT COMMENT '시설 번호',
     name        VARCHAR(100) NOT NULL                COMMENT '시설명',
+    district    VARCHAR(10)  NOT NULL                COMMENT '구 (예: 서구)',
+    dong        VARCHAR(20)  NOT NULL                COMMENT '행정동 (예: 풍암동)',
     location    VARCHAR(200) NOT NULL                COMMENT '위치',
     capacity    INT          NOT NULL                COMMENT '수용 인원',
     description TEXT                                 COMMENT '설명',

@@ -60,7 +60,7 @@ img { max-width: 100%; }
 .empty { text-align: center; color: var(--muted); padding: 40px 0 !important; }
 .inline { display: inline; }
 .spacer { flex: 1; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
 
 /* ===== 버튼 ===== */
 .btn {
@@ -70,7 +70,7 @@ img { max-width: 100%; }
 .btn:hover { background: var(--primary-dark); text-decoration: none; }
 .btn-sm { padding: 5px 12px; font-size: 13px; }
 .btn-lg { padding: 13px 28px; font-size: 17px; }
-.btn-block { display: block; width: 100%; }
+.btn-block { display: block; width: 100%; text-align: center; }
 .btn-light { background: #fff; color: var(--text); border-color: var(--line); }
 .btn-light:hover { background: #f0f2f5; }
 .btn-danger { background: var(--danger); border-color: var(--danger); }
@@ -89,7 +89,7 @@ img { max-width: 100%; }
 .form label { display: block; margin: 16px 0 6px; font-weight: 600; }
 .form label.inline { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 0 14px 0 0; }
 .form label em { color: var(--danger); font-style: normal; }
-input[type=text], input[type=password], input[type=tel], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=password], input[type=tel], input[type=email], input[type=number], input[type=date], select, textarea {
     width: 100%; padding: 9px 12px; border: 1px solid #c9d1da; border-radius: 6px; font-size: 15px; font-family: inherit; background: #fff;
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31, 95, 174, .25); border-color: var(--primary); }
@@ -239,20 +239,12 @@ a.fcal-chip:hover { text-decoration: none; filter: brightness(1.1); }
 .month-col .value { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .month-col .label { font-size: 13px; margin-top: 6px; }
 
-/* ===== 반응형 ===== */
-@media (max-width: 800px) {
-    .site-header .inner { height: auto; flex-wrap: wrap; padding: 12px 20px; gap: 10px; }
-    .two-col, .facility-detail, .stat-cards { grid-template-columns: 1fr; }
-    .table { display: block; overflow-x: auto; }
-}
-
 /* ---------- 예약 신청서 : 단계 제목 / 신청 정보 / 약관 동의 ---------- */
 .form-step { display: flex; align-items: center; gap: 8px; margin: 28px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 17px; }
 .form-step:first-of-type { margin-top: 0; }
 .form-step span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 13px; }
 .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
 .form-grid input { width: 100%; box-sizing: border-box; }
-@media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
 .form label.check { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; cursor: pointer; }
 .form label.check input { width: 17px; height: 17px; margin: 0; }
 .agree-all { margin-top: 14px; padding: 12px 14px; background: #eef4fb; border: 1px solid #cfdff2; border-radius: 6px; }
@@ -276,3 +268,186 @@ a.fcal-chip:hover { text-decoration: none; filter: brightness(1.1); }
 .board-view .content .pre-wrap { line-height: 1.8; }
 .content-img { margin: 14px 0 22px; text-align: center; }
 .content-img img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(20, 40, 80, .08); }
+
+/* ---------- 동 선택 드롭다운 (메인·시설 안내) ---------- */
+.region-filter { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+.region-filter label { font-weight: 600; white-space: nowrap; }
+.region-filter select { width: 220px; max-width: 100%; }
+
+/* 지역 드롭다운 안의 동 이름 검색 (js/region-search.js) */
+.region-box { position: relative; width: 240px; max-width: 100%; }
+.region-button { position: relative; width: 100%; padding: 9px 32px 9px 12px; font: inherit; color: inherit; text-align: left; background: #fff; border: 1px solid #c9d1da; border-radius: 6px; cursor: pointer; }
+.region-button::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.region-button:focus-visible { outline: 2px solid rgba(31, 95, 174, .25); border-color: var(--primary); }
+.region-panel { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 100%; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.region-list { position: relative; max-height: 300px; margin-top: 8px; overflow-y: auto; }
+.region-group-title { position: sticky; top: 0; padding: 4px 10px; font-size: 13px; font-weight: 700; color: var(--muted); background: #f5f7fa; }
+.region-item { padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.region-item:hover, .region-item.active { background: #e3eefb; }
+.region-item[aria-selected=true] { font-weight: 700; color: var(--primary); }
+.region-empty { margin: 8px 0 0; padding: 12px 10px; font-size: 14px; color: var(--muted); }
+.region-box [hidden], .region-panel[hidden] { display: none; }
+
+/* 회원가입 : 이메일 인증 (js/email-verify.js), 약관 동의 */
+.email-code { align-items: center; margin-top: 8px; }
+.email-code[hidden] { display: none; }
+.email-timer { min-width: 40px; font-weight: 600; color: var(--danger); font-variant-numeric: tabular-nums; }
+input[readonly] { background: #f1f4f7; }
+/* 보유 기간·거부권은 가려지면 안 되므로 스크롤 없이 모두 보여 준다 */
+.agree-text.agree-full { max-height: none; }
+
+/* 아이디 찾기 결과, 내 정보, 회원 탈퇴 */
+.find-result { margin-top: 16px; padding: 16px; text-align: center; background: #eef4fb; border: 1px solid #cfdff2; border-radius: 6px; }
+.find-result strong { font-size: 18px; color: var(--primary); }
+.form[hidden], .find-result[hidden] { display: none; }
+.info-table th, .info-table td { padding: 10px 12px; font-size: 15px; }
+.agree-text ul { margin: 0; padding-left: 18px; }
+.form label.check.mt { margin-top: 16px; }
+
+/* 회원가입 진행 표시 (member/joinSteps.jsp) */
+.join-steps { display: flex; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.join-steps li { flex: 1; padding: 8px 4px; text-align: center; font-size: 14px; white-space: nowrap; color: var(--muted); border-bottom: 3px solid var(--line); }
+.join-steps span { display: inline-block; width: 20px; height: 20px; line-height: 20px; font-size: 12px; border-radius: 50%; color: #fff; background: #a5afba; }
+.join-steps .done { border-color: #a9c6ea; }
+.join-steps .current { font-weight: 700; color: var(--primary); border-color: var(--primary); }
+.join-steps .done span, .join-steps .current span { background: var(--primary); }
+
+/* =====================================================================
+   반응형 : PC 화면이 기준이고, 좁은 화면에서 달라지는 것만 여기에 모은다.
+   (앞의 규칙을 덮어쓰므로 이 부분은 항상 파일 맨 끝에 둔다)
+     800px 이하 : 태블릿 세로·휴대폰 공통
+     640px 이하 : 휴대폰
+   ===================================================================== */
+@media (max-width: 800px) {
+    /* 낱말 중간에서 줄이 끊기지 않게, 긴 영문·주소는 넘치지 않게 */
+    body, .pre-wrap { word-break: keep-all; overflow-wrap: anywhere; }
+    /* 16px 보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+    input[type=text], input[type=password], input[type=tel], input[type=email], input[type=number], input[type=date], select, textarea,
+    .search-bar select, .search-bar input[type=text], .search-bar input[type=date] { font-size: 16px; }
+
+    /* 윗줄 : 로고 + 로그인 / 아랫줄 : 메뉴 (넘치면 옆으로 민다) */
+    .site-header .inner { height: auto; flex-wrap: wrap; padding: 12px 16px 0; gap: 8px 12px; }
+    .user-menu { margin-left: auto; font-size: 14px; }
+    .gnb { order: 3; flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 10px 8px; gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .gnb::-webkit-scrollbar { display: none; }
+    .gnb a { flex-shrink: 0; padding: 8px 10px; white-space: nowrap; }
+
+    .two-col, .facility-detail, .stat-cards, .form-grid { grid-template-columns: minmax(0, 1fr); }
+    /* 칸을 글자 단위로 쪼개지 않고, 넓은 표는 표 안에서 옆으로 민다 */
+    .table { display: block; overflow-x: auto; overflow-wrap: break-word; }
+    .table th, .table .btn, .table .badge, .table td[data-label$="일"] { white-space: nowrap; }
+    .table td img { max-width: none; }
+    .table-board { overflow-wrap: anywhere; }
+    .search-bar { flex-wrap: wrap; }
+    .search-bar select { max-width: 100%; }
+
+    /* 시설 상세 : 사진 → 이름·설명 → 달력 순서 */
+    .facility-detail { display: flex; flex-direction: column; gap: 20px; }
+    .facility-side { display: contents; }
+    .facility-info { order: 1; }
+    .fcal { order: 2; margin-top: 0; }
+}
+
+@media (max-width: 640px) {
+    .container { padding: 20px 16px 40px; }
+    .site-footer .inner { padding: 0 16px; }
+    .card { padding: 18px 16px; }
+    .card.narrow { margin: 0 auto 16px; }
+    .gnb { gap: 0; }
+    .gnb a { padding: 8px; font-size: 14px; }
+    .two-col { gap: 0; }
+    .page-title { font-size: 21px; margin-bottom: 14px; }
+
+    /* 손가락으로 누르기 쉬운 크기 */
+    .btn-sm { padding: 8px 14px; font-size: 14px; }
+    .user-menu .btn-sm { padding: 6px 12px; }
+    .input-row .btn { padding: 9px 12px; font-size: 14px; }
+    .form-actions { display: flex; gap: 8px; }
+    .form-actions .btn { flex: 1; padding: 12px; text-align: center; }
+
+    .hero { padding: 28px 20px; margin-bottom: 24px; }
+    .hero h1 { font-size: 22px; }
+    .hero p { margin-bottom: 18px; }
+    .hero .btn-lg { padding: 11px 22px; font-size: 16px; }
+
+    /* 지역 선택 */
+    .region-box { flex: 1; width: auto; min-width: 0; }
+    .region-filter .muted { white-space: nowrap; }
+    .region-item { padding: 9px 10px; }
+
+    /* 시설 카드 : 사진을 왼쪽에 작게 둔 가로 카드 */
+    .facility-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .facility-card, .facility-card-col { display: flex; flex-direction: row; }
+    .facility-card > img, .facility-card-col > a { flex: 0 0 36%; width: 36%; }
+    .facility-card img { height: 100%; min-height: 110px; aspect-ratio: auto; }
+    .facility-card .body { flex: 1; min-width: 0; padding: 12px 14px; }
+    .facility-card h3 { font-size: 16px; }
+    .card-actions { padding-top: 10px; }
+    .card-actions .btn { flex: 1; padding: 7px 4px; font-size: 13px; text-align: center; white-space: nowrap; }
+
+    /* 달력 : 한 칸이 40px 안팎이므로 글자를 줄이고 남은 시간은 두 줄로 */
+    .fcal-table td { height: 70px; padding: 4px 1px; text-align: center; }
+    .fcal-chip { padding: 2px 0; }
+    .fcal-table .fcal-chip { display: block; font-size: 10px; letter-spacing: -.6px; }
+    .fcal-info { font-size: 10px; line-height: 1.25; white-space: normal; }
+    .fcal-holiday { font-size: 10px; letter-spacing: -.6px; }
+    .fcal-nav { width: 36px; height: 36px; }
+    .table-info th { padding-right: 14px; white-space: nowrap; }
+
+    /* 예약 시간 */
+    .slot-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+    .slot { padding: 11px 2px; font-size: 13px; }
+    .slot-legend { flex-wrap: wrap; gap: 6px 14px; }
+
+    .paging { flex-wrap: wrap; gap: 3px; }
+    .paging a, .paging strong { min-width: 34px; height: 36px; padding: 0 4px; }
+    .paging .far { display: none; }
+
+    /* 게시판 검색 : 건수 / 조건 + 검색어 + 버튼 */
+    .search-bar-board > .muted { flex: 1 0 100%; }
+    .search-bar-board .spacer { display: none; }
+    .search-bar-board input[type=text] { flex: 1; min-width: 0; }
+
+    /* 표 → 목록. 머리글은 화면에서만 숨긴다 (화면 낭독기는 읽을 수 있게) */
+    .table-board thead, .table-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .table-board, .table-cards { overflow: visible; position: relative; }
+    .table-board tbody, .table-cards tbody { display: block; }
+    .table-board .empty, .table-cards .empty { display: block; border: 0; }
+
+    /* 게시판 : 제목 아래에 작성자·날짜·조회 */
+    .table-board colgroup { display: none; }
+    .table-board tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+    .table-board td { padding: 0; border: 0; font-size: 13px; color: var(--muted); }
+    .table-board td.left { flex: 1 0 100%; font-size: 15px; }
+    .table-board td:first-child { display: none; }
+    .table-board .row-pinned { background: #f2f7fd; }
+    .table-board .row-pinned td:first-child { display: block; }
+    .table-board .row-pinned td.left { flex: 1 0 calc(100% - 60px); }
+    .table-board .views::before { content: "조회 "; }
+    .table-board tr:has(.empty) { display: block; }
+
+    /* 내 예약 : 예약 1건 = 카드 1장 */
+    .table-cards { background: none; border: 0; overflow-wrap: anywhere; }
+    .table-cards tr { display: block; margin-bottom: 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+    .table-cards td { display: flex; gap: 12px; padding: 4px 0; border: 0; text-align: left; font-size: 15px; }
+    .table-cards td::before { content: attr(data-label); flex: 0 0 68px; color: var(--muted); font-size: 14px; }
+    .table-cards td[data-label="번호"] { display: none; }
+    .table-cards .card-title { padding-bottom: 8px; margin-bottom: 6px; font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--line); }
+    .table-cards .card-title::before, .table-cards .card-action::before, .table-cards .empty::before { content: none; }
+    .table-cards .card-action form { display: block; flex: 1; padding-top: 6px; }
+    .table-cards .card-action .btn { width: 100%; }
+    .table-cards td.empty { display: block; text-align: center; }
+
+    .info-table th { width: 84px; }
+    .month-chart { gap: 3px; }
+    .month-col { min-width: 0; }
+    .month-col .value, .month-col .label { font-size: 10px; letter-spacing: -.5px; white-space: nowrap; }
+    .join-steps { gap: 4px; }
+    .join-steps li { min-width: 0; padding: 8px 0; font-size: 13px; }
+}
+
+/* 아주 좁은 휴대폰 */
+@media (max-width: 350px) {
+    .join-steps span { display: none; }
+    .fcal-table .fcal-chip, .fcal-info { font-size: 9px; }
+}

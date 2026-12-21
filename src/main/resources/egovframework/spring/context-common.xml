@@ -11,8 +11,10 @@
         <context:exclude-filter type="annotation" expression="org.springframework.web.bind.annotation.ControllerAdvice"/>
     </context:component-scan>
 
-    <!-- 환경설정 (DB 접속정보, 파일 저장경로) -->
-    <context:property-placeholder location="classpath:/egovframework/egovProps/globals.properties"
+    <!-- 환경설정 (DB 접속정보, 파일 저장경로)
+         메일 계정은 저장소에 올리지 않도록 사용자 홈의 facility-mail.properties 에 둔다. (있으면 값을 덮어쓰고, 없어도 실행됨) -->
+    <context:property-placeholder location="classpath:/egovframework/egovProps/globals.properties,file:${user.home}/facility-mail.properties"
+                                  ignore-resource-not-found="true"
                                   file-encoding="UTF-8"/>
 
     <!-- 메시지 -->

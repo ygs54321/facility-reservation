@@ -39,5 +39,11 @@ public interface ReservationMapper {
                      @Param("rejectReason") String rejectReason,
                      @Param("processed") boolean processed);
 
+    /** 아직 시작하지 않은 대기·승인 예약 수 (회원 탈퇴 안내) */
+    int countUpcomingByMember(Long memberId);
+
+    /** 아직 시작하지 않은 대기·승인 예약을 모두 취소하고 연락처를 지운다 (회원 탈퇴) */
+    int cancelUpcomingByMember(Long memberId);
+
     void selectReservationListForExcel(ReservationSearchVO search, ResultHandler<ReservationVO> handler);
 }
