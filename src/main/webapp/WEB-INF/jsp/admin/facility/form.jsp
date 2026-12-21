@@ -15,6 +15,19 @@
         <label for="name">시설명 <em>*</em></label>
         <input type="text" id="name" name="name" value="<c:out value='${facility.name}'/>" maxlength="100" required>
 
+        <label for="region">동 <em>*</em> <span class="muted small">(메인·시설 안내 화면의 지역 선택에 쓰입니다)</span></label>
+        <select id="region" name="region" required>
+            <option value="">동을 선택하세요</option>
+            <c:forEach var="g" items="${regionGroups}">
+                <optgroup label="${g.key}">
+                    <c:forEach var="d" items="${g.value}">
+                        <c:set var="rv" value="${g.key} ${d}"/>
+                        <option value="${rv}" ${rv == facility.region ? 'selected' : ''}>${d}</option>
+                    </c:forEach>
+                </optgroup>
+            </c:forEach>
+        </select>
+
         <label for="location">위치 <em>*</em></label>
         <input type="text" id="location" name="location" value="<c:out value='${facility.location}'/>" maxlength="200"
                placeholder="예) 행복동 주민센터 3층" required>

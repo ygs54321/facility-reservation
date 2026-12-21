@@ -163,6 +163,22 @@
          WHERE reservation_id = #{reservationId}
     </update>
 
+    <sql id="upcomingByMember">
+         WHERE member_id = #{memberId}
+           AND status IN ('PENDING', 'APPROVED')
+           AND TIMESTAMP(use_date, start_time) > NOW()
+    </sql>
+
+    <select id="countUpcomingByMember" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM RESERVATION
+        <include refid="upcomingByMember"/>
+    </select>
+
+    <update id="cancelUpcomingByMember" parameterType="long">
+        UPDATE RESERVATION SET status = 'CANCELED', contact_phone = NULL
+        <include refid="upcomingByMember"/>
+    </update>
+
     <!--
         엑셀 다운로드 : MySQL 스트리밍 결과셋 (fetchSize = Integer.MIN_VALUE)
         10만 건이어도 한 번에 메모리에 올리지 않고 ResultHandler 로 한 행씩 SXSSF 엑셀에 기록한다.

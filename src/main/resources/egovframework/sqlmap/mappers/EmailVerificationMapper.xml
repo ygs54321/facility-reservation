@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 시간은 모두 DB 의 NOW() 기준으로 비교한다 -->
+<mapper namespace="egovframework.fac.member.service.impl.EmailVerificationMapper">
+
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(*) FROM EMAIL_VERIFICATION
+         WHERE email = #{email} AND created_at > NOW() - INTERVAL #{seconds} SECOND
+        <if test="purpose != null">AND purpose = #{purpose}</if>
+    </select>
+
+    <select id="countByIp" resultType="int">
+        SELECT COUNT(*) FROM EMAIL_VERIFICATION
+         WHERE request_ip = #{requestIp} AND created_at > NOW() - INTERVAL #{seconds} SECOND
+    </select>
+
+    <insert id="insertVerification" useGeneratedKeys="true" keyProperty="v.verificationId">
+        INSERT INTO EMAIL_VERIFICATION (purpose, email, code_hash, request_ip, created_at, expires_at)
+        VALUES (#{v.purpose}, #{v.email}, #{v.codeHash}, #{v.requestIp}, NOW(), NOW() + INTERVAL #{validSeconds} SECOND)
+    </insert>
+
+    <delete id="deleteVerification" parameterType="long">
+        DELETE FROM EMAIL_VERIFICATION WHERE verification_id = #{verificationId}
+    </delete>
+
+    <!-- 하루 발송 횟수를 세는 데 필요한 24시간만 보관 -->
+    <delete id="deleteOld">
+        DELETE FROM EMAIL_VERIFICATION WHERE created_at &lt; NOW() - INTERVAL 1 DAY
+    </delete>
+
+    <select id="selectLatest" resultType="egovframework.fac.member.service.EmailVerificationVO">
+        SELECT verification_id AS verificationId, purpose, email, code_hash AS codeHash, request_ip AS requestIp
+          FROM EMAIL_VERIFICATION
+         WHERE email = #{email} AND purpose = #{purpose}
+         ORDER BY verification_id DESC
+         LIMIT 1
+    </select>
+
+    <!-- 조건 확인과 증가를 한 문장으로 처리해, 동시에 여러 번 시도해도 횟수 제한을 넘지 못한다 -->
+    <update id="increaseAttempt">
+        UPDATE EMAIL_VERIFICATION
+           SET attempt_count = attempt_count + 1
+         WHERE verification_id = #{verificationId}
+           AND attempt_count &lt; #{maxAttempts}
+           AND expires_at > NOW()
+           AND verified_at IS NULL
+    </update>
+
+    <update id="markVerified" parameterType="long">
+        UPDATE EMAIL_VERIFICATION SET verified_at = NOW()
+         WHERE verification_id = #{verificationId} AND verified_at IS NULL
+    </update>
+</mapper>

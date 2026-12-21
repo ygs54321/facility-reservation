@@ -11,9 +11,11 @@ import javax.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import egovframework.fac.cmm.FileStore;
+import egovframework.fac.facility.service.FacilitySearchVO;
 import egovframework.fac.facility.service.FacilityService;
 import egovframework.fac.facility.service.FacilityVO;
 
@@ -28,8 +30,10 @@ public class FacilityController {
     private FileStore fileStore;
 
     @GetMapping("/facility/list.do")
-    public String list(Model model) {
-        model.addAttribute("facilityList", facilityService.selectFacilityList(true));
+    public String list(@ModelAttribute("searchVO") FacilitySearchVO searchVO, Model model) {
+        model.addAttribute("paginationInfo", searchVO.buildPagination(facilityService.selectActiveFacilityCount(searchVO)));
+        model.addAttribute("facilityList", facilityService.selectActiveFacilityList(searchVO));
+        RegionFilter.addTo(model, searchVO, facilityService);
         return "facility/list";
     }
 

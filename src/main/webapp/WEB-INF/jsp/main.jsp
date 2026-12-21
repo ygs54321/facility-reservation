@@ -8,11 +8,15 @@
     <a class="btn btn-lg" href="${ctx}/facility/list.do">시설 둘러보기</a>
 </section>
 
-<section>
+<%-- #facilities : 동을 고르면 화면이 맨 위가 아니라 시설 목록 위치로 돌아온다 --%>
+<section id="facilities">
+    <c:url var="allUrl" value="/facility/list.do"><c:if test="${not empty region}"><c:param name="region" value="${region}"/></c:if></c:url>
     <div class="section-head">
         <h2>예약 가능한 시설</h2>
-        <a href="${ctx}/facility/list.do">전체 보기 &rsaquo;</a>
+        <a href="${fn:escapeXml(allUrl)}">${empty region ? '전체 보기' : '더보기'} &rsaquo;</a>
     </div>
+    <c:set var="regionAction" value="${ctx}/main.do#facilities"/>
+    <%@ include file="/WEB-INF/jsp/common/regionSelect.jsp" %>
     <div class="facility-grid">
         <c:forEach var="f" items="${facilityList}">
             <a class="facility-card" href="${ctx}/facility/detail.do?facilityId=${f.facilityId}">
@@ -25,7 +29,7 @@
             </a>
         </c:forEach>
         <c:if test="${empty facilityList}">
-            <p class="empty">등록된 시설이 없습니다.</p>
+            <p class="empty">${empty region ? '등록된' : region.concat('에는 아직 등록된')} 시설이 없습니다.</p>
         </c:if>
     </div>
 </section>

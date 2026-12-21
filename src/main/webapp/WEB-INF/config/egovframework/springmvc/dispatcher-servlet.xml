@@ -15,6 +15,9 @@
 
     <mvc:annotation-driven/>
 
+    <!-- 주소만 입력했을 때(/) 메인으로 이동. DispatcherServlet 이 "/" 를 받아 index.jsp(welcome-file)까지 가지 않는다 -->
+    <mvc:redirect-view-controller path="/" redirect-url="/main.do" context-relative="true"/>
+
     <!-- 정적 리소스 -->
     <mvc:resources mapping="/css/**" location="/css/"/>
     <mvc:resources mapping="/js/**" location="/js/"/>
@@ -22,6 +25,15 @@
 
     <!-- 인터셉터 : 로그인 / 관리자 권한 -->
     <mvc:interceptors>
+        <!-- 가장 먼저 : 탈퇴·비밀번호 변경 전의 로그인이면 로그아웃 처리 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/**"/>
+            <mvc:exclude-mapping path="/css/**"/>
+            <mvc:exclude-mapping path="/js/**"/>
+            <mvc:exclude-mapping path="/images/**"/>
+            <mvc:exclude-mapping path="/facility/image.do"/>
+            <bean class="egovframework.fac.cmm.interceptor.SessionCheckInterceptor"/>
+        </mvc:interceptor>
         <mvc:interceptor>
             <mvc:mapping path="/reservation/**"/>
             <mvc:mapping path="/mypage/**"/>

@@ -15,12 +15,15 @@ public class LoginUser implements Serializable {
     private final String loginId;
     private final String name;
     private final String role;
+    /** 로그인 당시의 MEMBER.auth_version. 비밀번호 변경·탈퇴 때 올라가므로 다르면 예전 로그인이다 */
+    private final int authVersion;
 
-    public LoginUser(Long memberId, String loginId, String name, String role) {
+    public LoginUser(Long memberId, String loginId, String name, String role, int authVersion) {
         this.memberId = memberId;
         this.loginId = loginId;
         this.name = name;
         this.role = role;
+        this.authVersion = authVersion;
     }
 
     public boolean isAdmin() {
@@ -31,4 +34,5 @@ public class LoginUser implements Serializable {
     public String getLoginId() { return loginId; }
     public String getName() { return name; }
     public String getRole() { return role; }
+    public int getAuthVersion() { return authVersion; }
 }
