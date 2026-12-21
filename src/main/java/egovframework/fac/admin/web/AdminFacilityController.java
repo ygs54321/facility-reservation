@@ -1,5 +1,8 @@
 package egovframework.fac.admin.web;
 
+import java.util.List;
+import java.util.Map;
+
 import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
@@ -12,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import egovframework.fac.cmm.BizException;
+import egovframework.fac.cmm.GwangjuRegion;
 import egovframework.fac.facility.service.FacilityService;
 import egovframework.fac.facility.service.FacilityVO;
 
@@ -21,6 +25,12 @@ public class AdminFacilityController {
 
     @Resource(name = "facilityService")
     private FacilityService facilityService;
+
+    /** 등록·수정 화면의 동 선택 목록 (저장 오류로 폼을 다시 보여줄 때도 필요) */
+    @ModelAttribute("regionGroups")
+    public Map<String, List<String>> regionGroups() {
+        return GwangjuRegion.groups();
+    }
 
     @GetMapping("/admin/facility/list.do")
     public String list(Model model) {
