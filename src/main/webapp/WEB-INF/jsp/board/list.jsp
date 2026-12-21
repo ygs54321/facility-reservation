@@ -6,7 +6,7 @@
 
 <h2 class="page-title">${boardType.title}</h2>
 
-<form id="searchForm" method="get" action="${base}/list.do" class="search-bar">
+<form id="searchForm" method="get" action="${base}/list.do" class="search-bar search-bar-board">
     <input type="hidden" name="pageIndex" value="${searchVO.pageIndex}">
     <span class="muted">총 <strong><fmt:formatNumber value="${paginationInfo.totalRecordCount + fn:length(pinnedList)}"/></strong>건</span>
     <div class="spacer"></div>
@@ -20,7 +20,7 @@
     <button type="submit" class="btn btn-sm" onclick="this.form.pageIndex.value=1">검색</button>
 </form>
 
-<table class="table">
+<table class="table table-board">
     <colgroup><col style="width:80px"><col><col style="width:110px"><col style="width:110px"><col style="width:80px"></colgroup>
     <thead><tr><th>번호</th><th>제목</th><th>작성자</th><th>작성일</th><th>조회</th></tr></thead>
     <tbody>
@@ -34,7 +34,7 @@
             </td>
             <td><c:out value="${b.writerName}"/></td>
             <td>${b.createdAt}</td>
-            <td><fmt:formatNumber value="${b.viewCount}"/></td>
+            <td class="views"><fmt:formatNumber value="${b.viewCount}"/></td>
         </tr>
     </c:forEach>
     <c:forEach var="b" items="${boardList}" varStatus="st">
@@ -54,7 +54,7 @@
             </td>
             <td><c:out value="${b.writerName}"/></td>
             <td>${b.createdAt}</td>
-            <td><fmt:formatNumber value="${b.viewCount}"/></td>
+            <td class="views"><fmt:formatNumber value="${b.viewCount}"/></td>
         </tr>
     </c:forEach>
     <c:if test="${empty boardList and empty pinnedList}">

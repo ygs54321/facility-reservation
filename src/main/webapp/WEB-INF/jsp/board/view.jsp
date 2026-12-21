@@ -16,7 +16,7 @@
 
     <%-- XSS 방지 : 글자는 c:out 으로 이스케이프, 줄바꿈은 CSS(pre-wrap)로 표시.
          {{img:N}} 은 이 글의 N번째 첨부 이미지로 바뀐다 (BoardVO.getContentBlocks) --%>
-    <div class="content"><c:forEach var="blk" items="${board.contentBlocks}"><c:choose><c:when test="${blk.imageBlock}"><figure class="content-img"><img src="${ctx}/board/file/image.do?fileId=${blk.image.fileId}" alt="<c:out value='${blk.image.originalName}'/>" loading="lazy"></figure></c:when><c:otherwise><div class="pre-wrap"><c:out value="${fn:trim(blk.text)}"/></div></c:otherwise></c:choose></c:forEach></div>
+    <div class="content"><c:forEach var="blk" items="${board.contentBlocks}"><c:choose><c:when test="${blk.imageBlock}"><figure class="content-img"><img src="${ctx}/board/file/image.do?fileId=${blk.image.fileId}&amp;v=${blk.image.fileSize}" alt="<c:out value='${blk.image.originalName}'/>" loading="lazy"></figure></c:when><c:otherwise><div class="pre-wrap"><c:out value="${fn:trim(blk.text)}"/></div></c:otherwise></c:choose></c:forEach></div>
 
     <c:set var="hasFileToList" value="false"/>
     <c:forEach var="f" items="${board.files}"><c:if test="${not f.inline}"><c:set var="hasFileToList" value="true"/></c:if></c:forEach>

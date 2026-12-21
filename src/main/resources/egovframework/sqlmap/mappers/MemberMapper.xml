@@ -3,11 +3,50 @@
 <mapper namespace="egovframework.fac.member.service.impl.MemberMapper">
 
     <select id="selectMemberByLoginId" parameterType="string" resultType="MemberVO">
-        SELECT member_id, login_id, password, name, phone, role,
+        SELECT member_id, login_id, password, name, phone, role, auth_version,
                DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at
           FROM MEMBER
-         WHERE login_id = #{loginId}
+         WHERE login_id = #{loginId} AND withdrawn_at IS NULL
     </select>
+
+    <select id="selectMember" parameterType="long" resultType="MemberVO">
+        SELECT member_id, login_id, name, phone, email, role,
+               DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+          FROM MEMBER
+         WHERE member_id = #{memberId} AND withdrawn_at IS NULL
+    </select>
+
+    <select id="selectMemberByEmail" parameterType="string" resultType="MemberVO">
+        SELECT member_id, login_id, name, email, role,
+               DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+          FROM MEMBER
+         WHERE email = #{email} AND withdrawn_at IS NULL
+    </select>
+
+    <!-- 요청마다 로그인이 유효한지 확인 (기본키 조회) -->
+    <select id="selectAuthVersion" parameterType="long" resultType="int">
+        SELECT auth_version FROM MEMBER WHERE member_id = #{memberId} AND withdrawn_at IS NULL
+    </select>
+
+    <select id="selectMemberForUpdate" parameterType="long" resultType="MemberVO">
+        SELECT member_id, password, role FROM MEMBER
+         WHERE member_id = #{memberId} AND withdrawn_at IS NULL
+           FOR UPDATE
+    </select>
+
+    <update id="updatePassword">
+        UPDATE MEMBER SET password = #{password}, auth_version = auth_version + 1
+         WHERE member_id = #{memberId} AND withdrawn_at IS NULL
+    </update>
+
+    <!-- 예약·게시글이 참조하므로 행은 남기고 개인정보만 지운다. 아이디·이메일은 다시 가입할 때 쓸 수 있다 -->
+    <update id="withdrawMember" parameterType="long">
+        UPDATE MEMBER
+           SET login_id = CONCAT('withdrawn_', member_id), password = '', name = '탈퇴회원',
+               phone = NULL, email = NULL, phone_agreed_at = NULL,
+               auth_version = auth_version + 1, withdrawn_at = NOW()
+         WHERE member_id = #{memberId} AND withdrawn_at IS NULL
+    </update>
 
     <!-- 예약 신청서 연락처 기본값 -->
     <select id="selectPhone" parameterType="long" resultType="string">
@@ -18,8 +57,13 @@
         SELECT COUNT(*) FROM MEMBER WHERE login_id = #{loginId}
     </select>
 
+    <select id="countByEmail" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM MEMBER WHERE email = #{email}
+    </select>
+
     <insert id="insertMember" parameterType="MemberVO" useGeneratedKeys="true" keyProperty="memberId">
-        INSERT INTO MEMBER (login_id, password, name, phone, role, created_at)
-        VALUES (#{loginId}, #{password}, #{name}, #{phone}, #{role}, NOW())
+        INSERT INTO MEMBER (login_id, password, name, phone, email, role, created_at, agreed_at, phone_agreed_at)
+        VALUES (#{loginId}, #{password}, #{name}, #{phone}, #{email}, #{role}, NOW(), NOW(),
+                <choose><when test="phone != null">NOW()</when><otherwise>NULL</otherwise></choose>)
     </insert>
 </mapper>

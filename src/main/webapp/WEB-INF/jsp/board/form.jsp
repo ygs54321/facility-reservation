@@ -38,7 +38,7 @@
         <p class="hint muted">본문에 <code>{{img:1}}</code> 처럼 쓰면 첫 번째 첨부 이미지가 그 위치에 보입니다. (jpg·png·gif)</p>
         <input type="file" id="uploadFiles" name="uploadFiles" multiple>
 
-        <div class="mt">
+        <div class="mt form-actions">
             <c:choose>
                 <c:when test="${isEdit}"><a class="btn btn-light" href="${base}/view.do?boardId=${board.boardId}">취소</a></c:when>
                 <c:otherwise><a class="btn btn-light" href="${base}/list.do">취소</a></c:otherwise>

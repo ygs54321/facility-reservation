@@ -1,6 +1,7 @@
 package egovframework.fac.facility.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -8,6 +9,14 @@ public interface FacilityService {
 
     /** @param activeOnly true 면 사용(Y) 시설만 */
     List<FacilityVO> selectFacilityList(boolean activeOnly);
+
+    /** 사용(Y) 시설 목록 : 동 선택 + 페이징 */
+    List<FacilityVO> selectActiveFacilityList(FacilitySearchVO search);
+
+    int selectActiveFacilityCount(FacilitySearchVO search);
+
+    /** 동별 사용(Y) 시설 수. 키는 "구 동" */
+    Map<String, Integer> selectRegionCounts();
 
     /** 없으면 BizException */
     FacilityVO selectFacility(Long facilityId);

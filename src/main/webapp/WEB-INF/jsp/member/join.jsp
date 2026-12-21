@@ -1,10 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="/WEB-INF/jsp/common/taglibs.jsp" %>
-<c:set var="pageTitle" value="회원가입"/>
+<c:set var="pageTitle" value="회원가입 - 정보 입력"/>
 <%@ include file="/WEB-INF/jsp/common/header.jsp" %>
 
 <section class="card narrow">
     <h2>회원가입</h2>
+    <c:set var="joinStep" value="2"/>
+    <%@ include file="/WEB-INF/jsp/member/joinSteps.jsp" %>
+
     <form method="post" action="${ctx}/member/join.do" id="joinForm" class="form" novalidate>
         <label for="loginId">아이디 <em>*</em></label>
         <div class="input-row">
@@ -24,11 +27,18 @@
         <label for="name">이름 <em>*</em></label>
         <input type="text" id="name" name="name" value="<c:out value='${member.name}'/>" maxlength="30" required>
 
-        <label for="phone">휴대폰</label>
-        <input type="tel" id="phone" name="phone" value="<c:out value='${member.phone}'/>" placeholder="010-1234-5678" maxlength="13">
+        <c:set var="emailApi" value="/member/email"/>
+        <%@ include file="/WEB-INF/jsp/member/emailVerify.jsp" %>
+
+        <%-- 1단계에서 휴대폰 번호 수집(선택)에 동의한 경우에만 --%>
+        <c:if test="${agreedPhone}">
+            <label for="phone">휴대폰 <span class="muted small">(선택)</span></label>
+            <input type="tel" id="phone" name="phone" value="<c:out value='${member.phone}'/>" placeholder="010-1234-5678" maxlength="13">
+        </c:if>
 
         <button type="submit" class="btn btn-block mt">가입하기</button>
     </form>
+    <p class="center mt"><a href="${ctx}/member/join.do">&lsaquo; 약관 동의로 돌아가기</a></p>
 </section>
 
 <script>
@@ -60,9 +70,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!idChecked) { e.preventDefault(); alert('아이디 중복 확인을 해 주세요.'); return; }
         if (!/^(?=.*[A-Za-z])(?=.*\d).{8,20}$/.test(pw)) { e.preventDefault(); alert('비밀번호는 영문과 숫자를 포함해 8~20자로 입력해 주세요.'); return; }
         if (pw !== document.getElementById('passwordConfirm').value) { e.preventDefault(); alert('비밀번호 확인이 일치하지 않습니다.'); return; }
-        if (!document.getElementById('name').value.trim()) { e.preventDefault(); alert('이름을 입력해 주세요.'); }
+        if (!document.getElementById('name').value.trim()) { e.preventDefault(); alert('이름을 입력해 주세요.'); return; }
+        if (document.getElementById('email').dataset.verified !== 'true') { e.preventDefault(); alert('이메일 인증을 완료해 주세요.'); }
     });
 });
 </script>
+<script src="${ctx}/js/email-verify.js?v=${assetVer}"></script>
 
 <%@ include file="/WEB-INF/jsp/common/footer.jsp" %>
