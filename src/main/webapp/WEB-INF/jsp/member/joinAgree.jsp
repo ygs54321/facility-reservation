@@ -22,7 +22,7 @@
             <label class="check"><input type="checkbox" name="agreeTerms" value="true" class="agree-item" data-required="true" ${agreed ? 'checked' : ''}>
                 [필수] 이용약관에 동의합니다.</label>
             <div class="agree-text" tabindex="0">
-                <p><strong>제1조 (목적)</strong> 이 약관은 공공시설 예약·신청 관리 시스템(이하 '사이트')의 이용 조건과 절차, 회원과 사이트의 권리·의무를 정합니다. 이 사이트는 포트폴리오용 시연 사이트이며, 실제 시설 예약은 이루어지지 않습니다.</p>
+                <p><strong>제1조 (목적)</strong> 이 약관은 공공시설 예약·신청 관리 시스템 '광주한곳'(이하 '사이트')의 이용 조건과 절차, 회원과 사이트의 권리·의무를 정합니다. 이 사이트는 포트폴리오용 시연 사이트이며, 실제 시설 예약은 이루어지지 않습니다.</p>
                 <p><strong>제2조 (회원가입)</strong> 가입을 원하는 사람은 이 약관에 동의하고 이메일 인증을 마친 뒤 가입합니다. 이메일 1개로 1개의 계정을 만들 수 있습니다.</p>
                 <p><strong>제3조 (회원의 의무)</strong> 회원은 다음 행위를 해서는 안 됩니다.</p>
                 <ol>

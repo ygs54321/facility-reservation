@@ -69,7 +69,7 @@ public class MailSendService {
         try {
             MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-            helper.setFrom(username, "공공시설 예약");
+            helper.setFrom(username, "광주한곳");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(text);

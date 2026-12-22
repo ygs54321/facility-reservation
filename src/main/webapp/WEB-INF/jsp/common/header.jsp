@@ -7,17 +7,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:if test="${not empty pageTitle}"><c:out value="${pageTitle}"/> | </c:if>공공시설 예약</title>
+    <title><c:if test="${not empty pageTitle}"><c:out value="${pageTitle}"/> | </c:if>광주한곳</title>
     <%-- CSS/JS 를 고치면 assetVer 를 올려서 브라우저가 예전 파일을 쓰지 않게 함 --%>
-    <c:set var="assetVer" value="20261221-9"/>
+    <c:set var="assetVer" value="20261222-2"/>
+    <link rel="icon" href="${ctx}/images/favicon.ico?v=${assetVer}" sizes="any">
+    <link rel="icon" type="image/png" href="${ctx}/images/favicon-32.png?v=${assetVer}">
+    <link rel="apple-touch-icon" href="${ctx}/images/apple-touch-icon.png?v=${assetVer}">
     <link rel="stylesheet" href="${ctx}/css/style.css?v=${assetVer}">
     <script>var CTX = '${ctx}';</script>
     <script src="${ctx}/js/common.js?v=${assetVer}" defer></script>
 </head>
 <body>
-<header class="site-header">
+<header class="site-header${loginUser.admin ? ' is-admin' : ''}">
     <div class="inner">
-        <a class="logo" href="${ctx}/main.do">공공시설 <strong>예약</strong></a>
+        <a class="logo" href="${ctx}/main.do"><img src="${ctx}/images/logo.png?v=${assetVer}" alt="광주한곳" width="133" height="72"></a>
         <%--
             현재 메뉴 표시 : 컨트롤러 → JSP 로 forward 되므로 원래 요청 주소는 javax.servlet.forward.request_uri 에 있다.
             주소 앞부분으로 어떤 메뉴에 있는지 판단해 class="active" 를 붙인다.
