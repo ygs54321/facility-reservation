@@ -75,7 +75,7 @@ public class EmailVerificationServiceImpl extends EgovAbstractServiceImpl implem
             return;
         }
         try {
-            mailSendService.send(email, "[공공시설 예약] " + purpose.getLabel() + " 인증번호",
+            mailSendService.send(email, "[광주한곳] " + purpose.getLabel() + " 인증번호",
                     purpose.getLabel() + " 인증번호는 " + code + " 입니다.\n\n"
                             + (VALID_SECONDS / 60) + "분 안에 " + purpose.getLabel() + " 화면에 입력해 주세요.\n"
                             + "본인이 요청하지 않았다면 이 메일을 무시하셔도 됩니다.");
