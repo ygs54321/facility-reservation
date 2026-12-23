@@ -9,6 +9,7 @@ import javax.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -24,6 +25,7 @@ public class MailSendService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MailSendService.class);
     private static final String TIMEOUT_MS = "10000";
+    private static final String LOGO_PATH = "mail/logo.png";
 
     private final String username;
     /** 개발용 모드면 null */
@@ -62,17 +64,30 @@ public class MailSendService {
     }
 
     public void send(String to, String subject, String text) {
+        send(to, subject, text, null);
+    }
+
+    /**
+     * @param text 글자만 보이는 메일 프로그램용 본문 (개발용 모드에서는 이것만 서버 창에 표시)
+     * @param html HTML 본문 (null 이면 글자 메일). 로고는 cid:{@value MailTemplate#LOGO_CID} 로 첨부된다.
+     */
+    public void send(String to, String subject, String text, String html) {
         if (isDevMode()) {
             LOGGER.info("[개발용 메일] 받는 사람: {} / 제목: {}\n{}", to, subject, text);
             return;
         }
         try {
             MimeMessage message = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(message, html != null, "UTF-8");
             helper.setFrom(username, "광주한곳");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(text);
+            if (html == null) {
+                helper.setText(text);
+            } else {
+                helper.setText(text, html);
+                helper.addInline(MailTemplate.LOGO_CID, new ClassPathResource(LOGO_PATH), "image/png");
+            }
             sender.send(message);
         } catch (MailException | MessagingException | UnsupportedEncodingException e) {
             LOGGER.error("메일 발송 실패", e);

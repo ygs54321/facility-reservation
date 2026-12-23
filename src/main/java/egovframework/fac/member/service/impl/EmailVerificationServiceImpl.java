@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import egovframework.fac.cmm.BizException;
 import egovframework.fac.cmm.MailSendService;
+import egovframework.fac.cmm.MailTemplate;
 import egovframework.fac.member.service.EmailPurpose;
 import egovframework.fac.member.service.EmailVerificationService;
 import egovframework.fac.member.service.EmailVerificationVO;
@@ -75,10 +76,14 @@ public class EmailVerificationServiceImpl extends EgovAbstractServiceImpl implem
             return;
         }
         try {
-            mailSendService.send(email, "[광주한곳] " + purpose.getLabel() + " 인증번호",
-                    purpose.getLabel() + " 인증번호는 " + code + " 입니다.\n\n"
-                            + (VALID_SECONDS / 60) + "분 안에 " + purpose.getLabel() + " 화면에 입력해 주세요.\n"
-                            + "본인이 요청하지 않았다면 이 메일을 무시하셔도 됩니다.");
+            String label = purpose.getLabel();
+            int minutes = VALID_SECONDS / 60;
+            String expire = MailTemplate.expireText(VALID_SECONDS);
+            mailSendService.send(email, "[광주한곳] " + label + " 인증번호",
+                    label + " 인증번호는 " + code + " 입니다.\n\n"
+                            + minutes + "분 안에 " + label + " 화면에 입력해 주세요. (" + expire + ")\n"
+                            + "본인이 요청하지 않았다면 이 메일을 무시하셔도 됩니다.",
+                    MailTemplate.verificationCode(label, code, expire, minutes));
         } catch (BizException e) {
             verificationMapper.deleteVerification(v.getVerificationId()); // 못 보냈으면 바로 다시 요청할 수 있게
             throw e;
