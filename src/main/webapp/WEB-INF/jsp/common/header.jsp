@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:if test="${not empty pageTitle}"><c:out value="${pageTitle}"/> | </c:if>광주한곳</title>
     <%-- CSS/JS 를 고치면 assetVer 를 올려서 브라우저가 예전 파일을 쓰지 않게 함 --%>
-    <c:set var="assetVer" value="20261222-2"/>
+    <c:set var="assetVer" value="20261223-1"/>
     <link rel="icon" href="${ctx}/images/favicon.ico?v=${assetVer}" sizes="any">
     <link rel="icon" type="image/png" href="${ctx}/images/favicon-32.png?v=${assetVer}">
     <link rel="apple-touch-icon" href="${ctx}/images/apple-touch-icon.png?v=${assetVer}">
