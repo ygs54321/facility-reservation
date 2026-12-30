@@ -48,6 +48,9 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
     @Resource(name = "facilityMapper")
     private FacilityMapper facilityMapper;
 
+    @Resource(name = "reservationNotifier")
+    private ReservationNotifier reservationNotifier;
+
     @Override
     public List<TimeSlot> selectTimeSlots(Long facilityId, String useDate) {
         LocalDate date = parseDate(useDate);
@@ -181,6 +184,7 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
 
         r.setStatus(ReservationStatus.PENDING.name());
         reservationMapper.insertReservation(r);
+        reservationNotifier.notifyAfterCommit(r.getReservationId(), ReservationNotifier.Event.APPLIED);
         return r.getReservationId();
     }
 
@@ -195,6 +199,7 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
             throw new BizException("이미 처리되었거나 이용 시간이 지난 예약은 취소할 수 없습니다.");
         }
         reservationMapper.updateStatus(reservationId, ReservationStatus.CANCELED.name(), null, false);
+        reservationNotifier.notifyAfterCommit(reservationId, ReservationNotifier.Event.CANCELED);
     }
 
     @Override
@@ -231,6 +236,7 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
             throw new BizException("대기 상태의 예약만 승인할 수 있습니다. (현재: " + r.getStatusLabel() + ")");
         }
         reservationMapper.updateStatus(reservationId, ReservationStatus.APPROVED.name(), null, true);
+        reservationNotifier.notifyAfterCommit(reservationId, ReservationNotifier.Event.APPROVED);
     }
 
     @Override
@@ -247,6 +253,7 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
             throw new BizException("대기 상태의 예약만 반려할 수 있습니다. (현재: " + r.getStatusLabel() + ")");
         }
         reservationMapper.updateStatus(reservationId, ReservationStatus.REJECTED.name(), rejectReason.trim(), true);
+        reservationNotifier.notifyAfterCommit(reservationId, ReservationNotifier.Event.REJECTED);
     }
 
     @Override

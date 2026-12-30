@@ -128,6 +128,13 @@
          WHERE r.reservation_id = #{reservationId}
     </select>
 
+    <!-- 알림용 : 예약 + 회원 이메일 (목록·엑셀에는 이메일을 싣지 않으려고 따로 둠) -->
+    <select id="selectReservationForNotice" parameterType="long" resultType="ReservationVO">
+        SELECT <include refid="columns"/>, m.email AS member_email
+        <include refid="fromJoin"/>
+         WHERE r.reservation_id = #{reservationId}
+    </select>
+
     <select id="selectReservationForUpdate" parameterType="long" resultType="ReservationVO">
         SELECT reservation_id, facility_id, member_id,
                DATE_FORMAT(use_date, '%Y-%m-%d') AS use_date,

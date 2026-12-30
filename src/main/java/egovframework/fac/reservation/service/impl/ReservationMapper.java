@@ -27,6 +27,9 @@ public interface ReservationMapper {
 
     ReservationVO selectReservation(Long reservationId);
 
+    /** 알림용 : 예약 + 회원 이메일 */
+    ReservationVO selectReservationForNotice(Long reservationId);
+
     /** 상태 변경 전 행 잠금 (관리자 두 명이 동시에 승인/반려하는 경우 대비) */
     ReservationVO selectReservationForUpdate(Long reservationId);
 
