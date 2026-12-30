@@ -34,6 +34,8 @@ public class ReservationVO implements Serializable {
     private String memberName;
     private String loginId;
     private String phone;
+    /** 알림 메일 받을 주소 (selectReservationForNotice 에서만 채움) */
+    private String memberEmail;
     /** 사용자가 지금 취소할 수 있는지 (이용 시작 전 + 대기/승인) */
     private boolean cancelable;
 
@@ -83,6 +85,8 @@ public class ReservationVO implements Serializable {
     public void setLoginId(String loginId) { this.loginId = loginId; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getMemberEmail() { return memberEmail; }
+    public void setMemberEmail(String memberEmail) { this.memberEmail = memberEmail; }
     public boolean isCancelable() { return cancelable; }
     public void setCancelable(boolean cancelable) { this.cancelable = cancelable; }
     public boolean isAgreeRules() { return agreeRules; }
