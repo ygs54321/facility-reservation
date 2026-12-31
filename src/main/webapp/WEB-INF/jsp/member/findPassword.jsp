@@ -9,17 +9,36 @@
         <c:when test="${resetReady}">
             <%-- 2단계 : 이메일 인증을 마친 뒤 --%>
             <p class="muted">새로 사용할 비밀번호를 입력해 주세요. 변경하면 다른 기기의 로그인은 모두 풀립니다.</p>
-            <form method="post" action="${ctx}/member/resetPassword.do" class="form">
+            <form method="post" action="${ctx}/member/resetPassword.do" class="form" id="resetForm" novalidate>
                 <label for="password">새 비밀번호 <em>*</em></label>
-                <input type="password" id="password" name="password" minlength="8" maxlength="20"
-                       placeholder="영문+숫자 포함 8~20자" autocomplete="new-password" required autofocus>
+                <div class="pw-wrap with-level">
+                    <input type="password" id="password" name="password" maxlength="20"
+                           placeholder="영문+특수문자 포함 8~20자" autocomplete="new-password" required autofocus>
+                    <span class="pw-level" id="pwLevel" aria-live="polite"></span>
+                </div>
+                <p class="hint" id="pwMsg"></p>
 
                 <label for="passwordConfirm">새 비밀번호 확인 <em>*</em></label>
-                <input type="password" id="passwordConfirm" name="passwordConfirm" maxlength="20" autocomplete="new-password" required>
+                <div class="pw-wrap">
+                    <input type="password" id="passwordConfirm" name="passwordConfirm" maxlength="20" autocomplete="new-password" required>
+                </div>
+                <p class="hint" id="pwConfirmMsg"></p>
 
                 <button type="submit" class="btn btn-block mt">비밀번호 변경</button>
             </form>
             <p class="center mt muted"><a href="${ctx}/member/findPassword.do?restart=true">다른 계정으로 다시 찾기</a></p>
+
+            <script src="${ctx}/js/form-check.js?v=${assetVer}"></script>
+            <script>
+            (function () { // 회원가입과 같은 방식 : 칸을 벗어날 때 검사, 결과는 칸 아래 문구
+                var $ = function (id) { return document.getElementById(id); };
+                var validate = FormCheck.password($('password'), $('passwordConfirm'), $('pwMsg'), $('pwConfirmMsg'), $('pwLevel'));
+                document.getElementById('resetForm').addEventListener('submit', function (e) {
+                    var bad = validate();
+                    if (bad) { e.preventDefault(); bad.focus(); }
+                });
+            })();
+            </script>
         </c:when>
         <c:otherwise>
             <%-- 1단계 : 본인 확인. 비밀번호는 암호화해 저장하므로 알려 줄 수 없고 새로 정한다 --%>

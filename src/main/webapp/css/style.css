@@ -112,6 +112,20 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31, 95, 174,
 .hint { font-size: 13px; margin: 6px 0 0; min-height: 1em; }
 .hint.ok { color: #1c6b3c; }
 .hint.error { color: var(--danger); }
+/* 비밀번호 칸 : 오른쪽 끝 눈 표시(보기/숨기기) + 그 왼쪽 안전도 */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 48px; }
+.pw-wrap.with-level input { padding-right: 116px; }
+.pw-wrap input::-ms-reveal { display: none; } /* Edge 기본 눈 표시와 겹치지 않게 */
+.pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 34px;
+    display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px;
+    background: transparent; color: #7a8594; cursor: pointer; }
+.pw-toggle:hover { color: var(--primary); background: #f1f5fa; }
+.pw-toggle[aria-pressed="true"] { color: var(--primary); }
+.pw-level { position: absolute; right: 48px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; pointer-events: none; }
+.pw-level.bad { color: var(--danger); }
+.pw-level.mid { color: #c27c00; }
+.pw-level.good { color: #1c6b3c; }
 
 /* ===== 검색바 ===== */
 .search-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }

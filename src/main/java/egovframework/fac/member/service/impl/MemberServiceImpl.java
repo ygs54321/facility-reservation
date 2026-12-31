@@ -22,9 +22,10 @@ import egovframework.fac.reservation.service.impl.ReservationMapper;
 public class MemberServiceImpl extends EgovAbstractServiceImpl implements MemberService {
 
     private static final Pattern LOGIN_ID = Pattern.compile("^[a-z0-9]{4,20}$");
-    /** 8~20자, 영문+숫자 포함 */
-    private static final Pattern PASSWORD = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,20}$");
-    private static final Pattern PHONE = Pattern.compile("^01[0-9]-?\\d{3,4}-?\\d{4}$");
+    /** 8~20자, 영문+특수문자 포함, 공백 없음 (화면의 js/password-check.js 와 같은 규칙) */
+    private static final Pattern PASSWORD = Pattern.compile("^(?=.*[A-Za-z])(?=.*[^A-Za-z0-9\\s])\\S{8,20}$");
+    /** 휴대폰 번호, 하이픈 없이 숫자만 (01012345678) */
+    private static final Pattern PHONE = Pattern.compile("^01\\d{8,9}$");
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -131,10 +132,10 @@ public class MemberServiceImpl extends EgovAbstractServiceImpl implements Member
 
     private static void validatePassword(String password, String passwordConfirm) {
         if (password == null || !PASSWORD.matcher(password).matches()) {
-            throw new BizException("비밀번호는 영문과 숫자를 포함해 8~20자로 입력해 주세요.");
+            throw new BizException("비밀번호는 8~20자의 영문, 특수문자를 함께 사용해 주세요. (공백 불가)");
         }
         if (!password.equals(passwordConfirm)) {
-            throw new BizException("비밀번호 확인이 일치하지 않습니다.");
+            throw new BizException("비밀번호가 일치하지 않습니다.");
         }
     }
 
@@ -150,7 +151,7 @@ public class MemberServiceImpl extends EgovAbstractServiceImpl implements Member
         m.setName(m.getName().trim());
         if (StringUtils.hasText(m.getPhone())) {
             if (!PHONE.matcher(m.getPhone().trim()).matches()) {
-                throw new BizException("휴대폰 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)");
+                throw new BizException("휴대폰 번호를 - 없이 숫자만 입력해 주세요. (예: 01012345678)");
             }
             m.setPhone(m.getPhone().trim());
             if (!m.isAgreePhone()) {

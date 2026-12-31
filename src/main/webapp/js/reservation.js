@@ -159,8 +159,8 @@
         if (n > max) {
             return fail(e, '이용 인원은 시설 수용 인원(' + max + '명) 이하로 입력해 주세요.', headCount);
         }
-        if (!/^0\d{1,2}-\d{3,4}-\d{4}$/.test(phone.value.trim())) {
-            return fail(e, '연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)', phone);
+        if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone.value.trim())) {
+            return fail(e, '연락처를 올바르게 입력해 주세요. (예: 010-1234-5678 또는 01012345678)', phone);
         }
         if (!document.getElementById('purpose').value.trim()) {
             return fail(e, '사용 목적을 입력해 주세요.', document.getElementById('purpose'));
