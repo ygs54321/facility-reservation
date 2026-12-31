@@ -45,7 +45,7 @@
             <div>
                 <label for="contactPhone">연락처 <em>*</em></label>
                 <input type="tel" id="contactPhone" name="contactPhone" maxlength="13" required
-                       pattern="0\d{1,2}-\d{3,4}-\d{4}" placeholder="010-1234-5678"
+                       pattern="0\d{1,2}-?\d{3,4}-?\d{4}" placeholder="010-1234-5678"
                        value="<c:out value='${contactPhone}'/>">
                 <p class="hint muted">승인·반려 안내를 받을 번호입니다. (회원 정보의 번호로 미리 채워 둠)</p>
             </div>
