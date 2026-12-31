@@ -39,8 +39,8 @@ import egovframework.fac.reservation.service.TimeSlot;
 public class ReservationServiceImpl extends EgovAbstractServiceImpl implements ReservationService {
 
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm");
-    /** 휴대폰·일반전화 (하이픈 포함) */
-    private static final Pattern PHONE = Pattern.compile("^0\\d{1,2}-\\d{3,4}-\\d{4}$");
+    /** 휴대폰·일반전화. 하이픈은 있어도 없어도 된다 (010-1234-5678, 01012345678) */
+    private static final Pattern PHONE = Pattern.compile("^0\\d{1,2}-?\\d{3,4}-?\\d{4}$");
 
     @Resource(name = "reservationMapper")
     private ReservationMapper reservationMapper;
@@ -323,7 +323,7 @@ public class ReservationServiceImpl extends EgovAbstractServiceImpl implements R
 
         String phone = r.getContactPhone() == null ? "" : r.getContactPhone().trim();
         if (!PHONE.matcher(phone).matches()) {
-            throw new BizException("연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)");
+            throw new BizException("연락처를 올바르게 입력해 주세요. (예: 010-1234-5678 또는 01012345678)");
         }
         r.setContactPhone(phone);
 

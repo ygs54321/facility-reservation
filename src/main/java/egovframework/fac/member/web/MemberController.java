@@ -39,12 +39,13 @@ public class MemberController {
 
     /* ---------- 회원가입 : 1 약관 동의 → 2 정보 입력 → 3 가입 완료 ---------- */
 
-    /** 1단계 화면 */
+    /**
+     * 1단계 화면. 들어올 때마다 앞서 한 동의를 지우고 모두 체크가 풀린 상태로 시작한다.
+     * (동의는 그때마다 본인이 직접 해야 하고, 같은 컴퓨터를 쓰는 다음 사람에게 남으면 안 되므로)
+     */
     @GetMapping("/member/join.do")
-    public String joinAgreeForm(HttpSession session, Model model) {
-        Boolean agreedPhone = (Boolean) session.getAttribute(JOIN_AGREED_PHONE);
-        model.addAttribute("agreed", agreedPhone != null);
-        model.addAttribute("agreedPhone", agreedPhone);
+    public String joinAgreeForm(HttpSession session) {
+        session.removeAttribute(JOIN_AGREED_PHONE);
         return "member/joinAgree";
     }
 

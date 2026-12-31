@@ -9,17 +9,17 @@
     <c:set var="joinStep" value="1"/>
     <%@ include file="/WEB-INF/jsp/member/joinSteps.jsp" %>
 
-    <form method="post" action="${ctx}/member/joinAgree.do" id="agreeForm" class="form" novalidate>
+    <form method="post" action="${ctx}/member/joinAgree.do" id="agreeForm" class="form" autocomplete="off" novalidate>
         <div class="agree-all">
             <label class="check"><input type="checkbox" id="agreeAll"> <strong>모두 동의합니다. (선택 항목 포함)</strong></label>
         </div>
 
         <div class="agree-box">
-            <label class="check"><input type="checkbox" name="agreeAge" value="true" class="agree-item" data-required="true" ${agreed ? 'checked' : ''}>
+            <label class="check"><input type="checkbox" name="agreeAge" value="true" class="agree-item" data-required="true">
                 [필수] 만 14세 이상입니다.</label>
             <div class="agree-text">만 14세 미만은 법정대리인의 동의가 필요하므로 이 사이트에서는 가입할 수 없습니다.</div>
 
-            <label class="check"><input type="checkbox" name="agreeTerms" value="true" class="agree-item" data-required="true" ${agreed ? 'checked' : ''}>
+            <label class="check"><input type="checkbox" name="agreeTerms" value="true" class="agree-item" data-required="true">
                 [필수] 이용약관에 동의합니다.</label>
             <div class="agree-text" tabindex="0">
                 <p><strong>제1조 (목적)</strong> 이 약관은 공공시설 예약·신청 관리 시스템 '광주한곳'(이하 '사이트')의 이용 조건과 절차, 회원과 사이트의 권리·의무를 정합니다. 이 사이트는 포트폴리오용 시연 사이트이며, 실제 시설 예약은 이루어지지 않습니다.</p>
@@ -37,7 +37,7 @@
                 <p><strong>제7조 (약관 변경)</strong> 약관을 바꿀 때는 적용일 7일 전부터 공지사항에 알립니다.</p>
             </div>
 
-            <label class="check"><input type="checkbox" name="agreePrivacy" value="true" class="agree-item" data-required="true" ${agreed ? 'checked' : ''}>
+            <label class="check"><input type="checkbox" name="agreePrivacy" value="true" class="agree-item" data-required="true">
                 [필수] 개인정보 수집·이용에 동의합니다.</label>
             <div class="agree-text agree-full">
                 <table class="agree-table">
@@ -48,7 +48,7 @@
                 <p>동의를 거부할 권리가 있으나, 거부하면 회원으로 가입할 수 없습니다.</p>
             </div>
 
-            <label class="check"><input type="checkbox" name="agreePhone" value="true" class="agree-item" ${agreedPhone ? 'checked' : ''}>
+            <label class="check"><input type="checkbox" name="agreePhone" value="true" class="agree-item">
                 [선택] 휴대폰 번호 수집·이용에 동의합니다.</label>
             <div class="agree-text agree-full">
                 <table class="agree-table">
@@ -72,7 +72,11 @@
     function sync() { all.checked = items.every(function (c) { return c.checked; }); }
     all.addEventListener('change', function () { items.forEach(function (c) { c.checked = all.checked; }); });
     items.forEach(function (c) { c.addEventListener('change', sync); });
-    window.addEventListener('pageshow', sync); // 뒤로 가기로 돌아왔을 때도 맞춘다
+    // 뒤로 가기로 돌아왔을 때 브라우저가 예전 체크 상태를 되살리지 않게, 화면이 보일 때마다 모두 푼다
+    window.addEventListener('pageshow', function () {
+        all.checked = false;
+        items.forEach(function (c) { c.checked = false; });
+    });
 
     document.getElementById('agreeForm').addEventListener('submit', function (e) {
         var missing = items.filter(function (c) { return c.dataset.required && !c.checked; })[0];
